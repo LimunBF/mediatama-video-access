@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AccessRequestController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\VideoController;
+use App\Http\Controllers\Customer\AccessController;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +28,16 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::resource('customers', CustomerController::class);
     Route::get('videos/{video}/preview', [VideoController::class, 'preview'])->name('videos.preview');
     Route::resource('videos', VideoController::class)->except('show');
+    Route::get('access-requests', [AccessRequestController::class, 'index'])->name('access-requests.index');
+    Route::get('access-requests/{accessRequest}', [AccessRequestController::class, 'show'])->name('access-requests.show');
+    Route::post('access-requests/{accessRequest}/approve', [AccessRequestController::class, 'approve'])->name('access-requests.approve');
+    Route::post('access-requests/{accessRequest}/reject', [AccessRequestController::class, 'reject'])->name('access-requests.reject');
+});
+
+Route::middleware(['auth', 'verified', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
+    Route::get('videos', [AccessController::class, 'catalog'])->name('videos.index');
+    Route::post('videos/{video}/requests', [AccessController::class, 'store'])->name('videos.request-access');
+    Route::get('requests', [AccessController::class, 'history'])->name('requests.index');
 });
 
 require __DIR__.'/settings.php';

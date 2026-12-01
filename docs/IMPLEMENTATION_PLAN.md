@@ -2,17 +2,17 @@
 
 Time budget: three days per assignment, exact cutoff not confirmed. Estimate 16–22 effective hours including testing; not a guarantee. Prioritize vertical slice over polish. Each phase requires explicit review before proceeding.
 
-| Phase             | Tasks                                                                                                                              | Exit gate                                                      |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 0 Environment     | User verified runtimes and service                                                                                                 | Ready per reported outputs; DB app connection still pending    |
-| 1 Planning        | Review docs and assumptions                                                                                                        | Candidate accepts scope and schema                             |
-| 2 Bootstrap       | Create project with official React kit, verify versions and lockfiles, Git init, safe isolated schemas, .env.example, install deps | App loads; DB connection and baseline tests pass               |
-| 3 Foundation      | Migrations, roles, demo seeds, auth, disable registration, role routes/policies                                                    | Both users login; forbidden route tests pass                   |
-| 4 Admin CRUD      | Customer CRUD; video CRUD/upload/preview; private storage                                                                          | Valid upload and CRUD work; invalid upload denied              |
-| 5 Access workflow | Customer catalog, request and approval transactions, expiration                                                                    | Pending -> approved -> expired -> new request works            |
-| 6 Playback        | Protected media route, byte ranges, countdown, history                                                                             | Unauthorized/expired access denied; allowed MP4 plays/seeks    |
-| 7 UI/QA           | Responsive layout, errors, optional rejection/revoke, automated tests, manual browser checks                                       | Core acceptance criteria all pass                              |
-| 8 Delivery        | SQL export synthetic data, README, screenshots, fresh setup verification, secret scan, git review                                  | Reproducible submission; candidate manually pushes and submits |
+| Phase             | Tasks                                                                                                                              | Exit gate                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 0 Environment     | User verified runtimes and service                                                                                                 | Ready per reported outputs; DB app connection still pending                               |
+| 1 Planning        | Review docs and assumptions                                                                                                        | Candidate accepts scope and schema                                                        |
+| 2 Bootstrap       | Create project with official React kit, verify versions and lockfiles, Git init, safe isolated schemas, .env.example, install deps | App loads; DB connection and baseline tests pass                                          |
+| 3 Foundation      | Migrations, roles, demo seeds, auth, disable registration, role routes/policies                                                    | Both users login; forbidden route tests pass                                              |
+| 4 Admin CRUD      | Customer CRUD; video CRUD/upload/preview; private storage                                                                          | Valid upload and CRUD work; invalid upload denied                                         |
+| 5 Access workflow | Customer catalog, transactional request/review, immediate and scheduled grants, dynamic expiry                                     | Immediate and scheduled grants activate/expire on server time; renewal and rejection work |
+| 6 Playback        | Protected media route, byte ranges, countdown, history                                                                             | Unauthorized/expired access denied; allowed MP4 plays/seeks                               |
+| 7 UI/QA           | Responsive layout, errors, optional rejection/revoke, automated tests, manual browser checks                                       | Core acceptance criteria all pass                                                         |
+| 8 Delivery        | SQL export synthetic data, README, screenshots, fresh setup verification, secret scan, git review                                  | Reproducible submission; candidate manually pushes and submits                            |
 
 Day 1: phases 2–4. Day 2: phases 5–6 plus core tests. Day 3: phases 7–8. If behind schedule, drop optional features (charts, dark mode, animated UI, revoke) rather than reducing authorization or testing. No deployment unless employer explicitly asks.
 

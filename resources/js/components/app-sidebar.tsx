@@ -16,6 +16,9 @@ import {
 import { dashboard } from '@/routes';
 import * as customers from '@/routes/admin/customers';
 import * as videos from '@/routes/admin/videos';
+import * as accessRequests from '@/routes/admin/access-requests';
+import * as catalog from '@/routes/customer/videos';
+import * as history from '@/routes/customer/requests';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -46,8 +49,21 @@ export function AppSidebar() {
               ...mainNavItems,
               { title: 'Customers', href: customers.index(), icon: Users },
               { title: 'Videos', href: videos.index(), icon: Video },
+              {
+                  title: 'Access requests',
+                  href: accessRequests.index(),
+                  icon: BookOpen,
+              },
           ]
-        : mainNavItems;
+        : [
+              ...mainNavItems,
+              { title: 'Video catalog', href: catalog.index(), icon: Video },
+              {
+                  title: 'Request history',
+                  href: history.index(),
+                  icon: BookOpen,
+              },
+          ];
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\AccessRequestFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/** @property CarbonInterface|null $reviewed_at */
 class AccessRequest extends Model
 {
     /** @use HasFactory<AccessRequestFactory> */
@@ -24,6 +26,18 @@ class AccessRequest extends Model
     protected function casts(): array
     {
         return ['reviewed_at' => 'datetime'];
+    }
+
+    /** @return array{status: string, starts_at: ?string, expires_at: ?string} */
+    public function accessSummary(CarbonInterface $now): array
+    {
+        $grant = $this->status === self::APPROVED ? $this->videoAccess : null;
+
+        return [
+            'status' => $grant?->state($now) ?? $this->status,
+            'starts_at' => $grant?->starts_at->toIso8601String(),
+            'expires_at' => $grant?->expires_at->toIso8601String(),
+        ];
     }
 
     /** @return BelongsTo<User, $this> */

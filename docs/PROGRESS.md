@@ -5,7 +5,7 @@
 - [x] Phase 2: bootstrap and dedicated DB connection.
 - [x] Phase 3: foundation.
 - [x] Phase 4: admin CRUD.
-- [ ] Phase 5: access workflow.
+- [x] Phase 5: access workflow.
 - [ ] Phase 6: protected playback.
 - [ ] Phase 7: UI and QA.
 - [ ] Phase 8: delivery.
@@ -49,6 +49,15 @@
 - Focused admin tests cover customer CRUD, roles, validation, pagination, private video CRUD, upload type and size boundaries, a disguised non-video file, replacement, database and filesystem failures, cleanup logging, and preview authorization. Full isolated MySQL suite: 54 passed, 3 skipped, 265 assertions. The skips are the existing disabled two-factor cases.
 - `npm run build`, `npm run types:check`, `npm run check`, `vendor/bin/pint --dirty --format agent`, and `vendor/bin/phpstan analyse --memory-limit=512M --no-progress` passed. The build retains the optional fontaine warning. No development migrations or dependency changes were needed. The Phase 2 test guard was preserved.
 - Phase 4 functional gate passed: real MP4 upload and deletion succeeded, and CRUD, invalid upload and authorization checks passed. Responsive visual review and actual browser playback were not performed and remain for QA. Phase 5 awaits explicit instruction.
+
+## 2026-12-01 — Phase 5 access workflow and gate
+
+- Customers can search the paginated video catalog, request access, and view their own request history and current permissions. Admins can search and filter requests, inspect details, reject pending requests, and approve either an immediate duration in minutes, hours, or days or a scheduled WIB date range.
+- The connection uses UTC for MySQL timestamps. The UI formats grant times in Asia/Jakarta. The server derives scheduled, active and expired states using the interval `starts_at <= now < expires_at`. Immediate durations are limited to seven days per the business rules. Scheduled timestamps must fit the existing MySQL TIMESTAMP range.
+- Creation and review serialize on the customer row, then take a shared video lock and, for review, a request row lock. The transaction rechecks pending status and scheduled/active grants. A successful approval creates one grant and updates the review together. The existing unique grant constraint remains in effect.
+- Focused isolated MySQL workflow suite passed with 18 tests and 194 assertions. The full suite passed with 72 tests, 3 existing disabled two-factor skips, and 459 assertions. A two-connection test verified that both request creation and approval wait on the same customer lock. The workflow also verifies repeat submission handling, UTC conversion, start and expiry boundaries, rejection, and rollback after a grant write failure.
+- Frontend build, TypeScript, frontend lint/formatting, Pint and PHPStan passed. The build retains the existing optional fontaine warning. No migrations, schema changes, scheduled jobs, or new dependencies were needed.
+- Phase 5 gate passed. Status refreshes on navigation or reload, and request eligibility is evaluated at submission. Browser visual QA remains deferred. Admin preview is preserved and Phase 6 awaits explicit instruction.
 
 ## Work log template
 

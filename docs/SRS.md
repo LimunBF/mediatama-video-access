@@ -6,17 +6,17 @@ Source: MATERI TES PROGRAMMER(1).docx, Mediatama, Soal Test Web Developer. The a
 
 ## Functional acceptance criteria
 
-| ID   | Requirement              | Acceptance criteria                                                                                                                                      |
-| ---- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FR01 | Authentication and roles | Admin/customer can sign in; authenticated routes enforce role; guests cannot stream; no public registration (design decision).                           |
-| FR02 | Customer CRUD            | Admin lists, creates, edits and deletes customer accounts; unique email, hashed password, no role escalation; customers cannot access these endpoints.   |
-| FR03 | Video CRUD               | Admin lists, creates with actual MP4 upload, edits metadata/replaces file and deletes video. File type and size validated; no URL-only creation.         |
-| FR04 | Request                  | Customer sees video catalog and requests one specific video; a pending request is persisted; no duplicate pending or active grant.                       |
-| FR05 | Approval                 | Admin reviews pending request and sets a positive duration; approval creates a grant atomically; only authorized admin can approve.                      |
-| FR06 | Playback                 | Authorized customer plays video during [starts_at, expires_at); guest, wrong customer or expired grant is denied at media endpoint.                      |
-| FR07 | Renewal                  | After expiry customer can make a new request; original history remains available for nondeleted records.                                                 |
-| FR08 | Database                 | Five business tables and explicit foreign keys; migration, demo seeder and synthetic SQL export.                                                         |
-| FR09 | Delivery                 | GitHub contains reproducible source and database; README includes setup, demo credentials, limitations and test commands. Candidate sends link manually. |
+| ID   | Requirement              | Acceptance criteria                                                                                                                                                            |
+| ---- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| FR01 | Authentication and roles | Admin/customer can sign in; authenticated routes enforce role; guests cannot stream; no public registration (design decision).                                                 |
+| FR02 | Customer CRUD            | Admin lists, creates, edits and deletes customer accounts; unique email, hashed password, no role escalation; customers cannot access these endpoints.                         |
+| FR03 | Video CRUD               | Admin lists, creates with actual MP4 upload, edits metadata/replaces file and deletes video. File type and size validated; no URL-only creation.                               |
+| FR04 | Request                  | Customer sees video catalog and requests one specific video; a pending request is persisted; no duplicate pending request or scheduled/active grant.                           |
+| FR05 | Approval                 | Admin approves with an immediate positive duration or a valid WIB date range, or rejects the pending request. Approval creates one grant atomically. Only an admin can review. |
+| FR06 | Playback                 | Authorized customer plays video during [starts_at, expires_at); guest, wrong customer or expired grant is denied at media endpoint.                                            |
+| FR07 | Renewal                  | After expiry or rejection the customer can make a new request; original history remains available for nondeleted records.                                                      |
+| FR08 | Database                 | Five business tables and explicit foreign keys; migration, demo seeder and synthetic SQL export.                                                                               |
+| FR09 | Delivery                 | GitHub contains reproducible source and database; README includes setup, demo credentials, limitations and test commands. Candidate sends link manually.                       |
 
 ## Quality goals
 
@@ -24,4 +24,4 @@ Responsive desktop/mobile layout, accessible labels and keyboard controls, meani
 
 ## Explicitly optional
 
-Reject request, revoke permission, dashboard counters, search/filter, countdown and upload progress are useful enhancements; countdown is strongly recommended for the expiry UX. Scheduled future starts, dark mode and charts are deferred. No payments, DRM, live streaming, cloud storage, video processing, email integration or separate REST API.
+Revoke permission, dashboard counters, search/filter, countdown and upload progress are useful enhancements; countdown is strongly recommended for the expiry UX. Dark mode and charts are deferred. No payments, DRM, live streaming, cloud storage, video processing, email integration or separate REST API.
