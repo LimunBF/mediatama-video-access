@@ -4,7 +4,7 @@
 - [ ] Phase 1: planning review and approval.
 - [x] Phase 2: bootstrap and dedicated DB connection.
 - [x] Phase 3: foundation.
-- [ ] Phase 4: admin CRUD.
+- [x] Phase 4: admin CRUD.
 - [ ] Phase 5: access workflow.
 - [ ] Phase 6: protected playback.
 - [ ] Phase 7: UI and QA.
@@ -39,6 +39,16 @@
 - Focused foundation tests: 11 passed, 36 assertions. Full isolated MySQL suite: 37 passed, 3 skipped, 108 assertions. The skipped cases require disabled two-factor authentication. Tests cover role logins, cross-role and guest denial, attempted profile role escalation, disabled self-deletion, relationships, cascading/restricting foreign keys, unique grant and interval check.
 - Real local HTTP login for both seeded accounts reached the correct dashboard with HTTP 200; the temporary server was stopped. `npm run build`, `npm run types:check`, `npm run check`, `vendor/bin/pint --dirty --format agent`, and `vendor/bin/phpstan analyse --memory-limit=512M --no-progress` passed. Build retained the existing optional fontaine warning; formatting and relationship generic annotations were corrected after initial check failures.
 - Phase 3 gate passed: both roles authenticate and forbidden route tests pass. Phase 4 awaits explicit instruction. Video CRUD, uploads, request approval and playback are not implemented. Upload limits, employer AI policy and exact deadline remain unverified.
+
+## 2026-12-01 — Phase 4 admin CRUD and gate
+
+- Added admin-only customer search, pagination, view, creation, editing and deletion. Form Requests validate input; customer policies prohibit manipulating administrator accounts; the customer role is assigned by the server and passwords use the model's hashed cast. Deletion follows the existing cascade constraints.
+- Added admin video search, pagination, metadata editing, MP4 upload, optional replacement, deletion and policy-protected preview. The dedicated private local disk has no public serving route; private paths are omitted from Inertia props. Preview requires the admin role and policy on every request, uses `private, no-store`, and its tests cover 206 and 416 byte ranges. Customer playback remains deferred.
+- Upload validation requires an MP4 extension and content-detected MIME with a maximum of 102400 KiB (100 MiB). Files receive generated names. New files are stored before the metadata transaction; failed saves clean up the new file, while replacement/deletion cleanup runs after a successful transaction and logs failures. Cleanup failure can leave a file requiring manual investigation.
+- CLI PHP reports `upload_max_filesize=100M`, `post_max_size=128M`, and `memory_limit=256M`. A real HTTP upload initially failed because Artisan's Windows development-server launcher filtered out `TEMP` and `TMP`. The application now passes those variables to the child server without changing global PHP configuration. A generated MP4 then uploaded successfully through the admin endpoint and was deleted through the same workflow; the synthetic database row and private file were confirmed removed.
+- Focused admin tests cover customer CRUD, roles, validation, pagination, private video CRUD, upload type and size boundaries, a disguised non-video file, replacement, database and filesystem failures, cleanup logging, and preview authorization. Full isolated MySQL suite: 54 passed, 3 skipped, 265 assertions. The skips are the existing disabled two-factor cases.
+- `npm run build`, `npm run types:check`, `npm run check`, `vendor/bin/pint --dirty --format agent`, and `vendor/bin/phpstan analyse --memory-limit=512M --no-progress` passed. The build retains the optional fontaine warning. No development migrations or dependency changes were needed. The Phase 2 test guard was preserved.
+- Phase 4 functional gate passed: real MP4 upload and deletion succeeded, and CRUD, invalid upload and authorization checks passed. Responsive visual review and actual browser playback were not performed and remain for QA. Phase 5 awaits explicit instruction.
 
 ## Work log template
 
