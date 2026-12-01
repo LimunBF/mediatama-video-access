@@ -1,0 +1,5 @@
+# First Codex prompt
+
+Read AGENTS.md and all files in docs. Treat the original Mediatama requirements in SRS as the source of truth. We are using Windows, Herd PHP 8.4.11, FNM Node 24.22.2 and standalone MySQL 8.4.13 on port 3307. Do not touch Laragon, XAMPP, existing databases or global configuration.
+
+For now perform Phase 2 only: inspect the current workspace and git status, verify the runtime and installed starter kit (if present), check the project-specific database configuration without printing credentials, and propose a short implementation checklist. If workspace is already scaffolded, configure the React starter kit baseline and verify only the dedicated database after I provide its credentials. Do not recreate an existing project. Do not run destructive commands. Do not implement business features yet. Run safe baseline checks and record exact results in docs/PROGRESS.md. Stop at the phase gate and report files changed, commands, results, blockers and recommended next phase. Ask before any global installation or remote push.
