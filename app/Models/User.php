@@ -6,6 +6,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -29,6 +31,35 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /** @return BelongsTo<Role, $this> */
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function hasRole(string $role): bool
+    {
+        return $this->role?->name === $role;
+    }
+
+    /** @return HasMany<Video, $this> */
+    public function videos(): HasMany
+    {
+        return $this->hasMany(Video::class, 'uploaded_by');
+    }
+
+    /** @return HasMany<AccessRequest, $this> */
+    public function accessRequests(): HasMany
+    {
+        return $this->hasMany(AccessRequest::class, 'customer_id');
+    }
+
+    /** @return HasMany<AccessRequest, $this> */
+    public function reviewedRequests(): HasMany
+    {
+        return $this->hasMany(AccessRequest::class, 'reviewed_by');
+    }
 
     /**
      * Get the attributes that should be cast.
