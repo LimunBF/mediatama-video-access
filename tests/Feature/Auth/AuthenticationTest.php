@@ -3,6 +3,11 @@
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 
+test('public registration is unavailable', function () {
+    $this->get('/register')->assertNotFound();
+    $this->post('/register')->assertNotFound();
+});
+
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
 
