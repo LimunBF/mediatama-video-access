@@ -73,7 +73,7 @@ class AccessController extends Controller
     {
         Gate::authorize('create', AccessRequest::class);
         $access->request($request->user(), $video);
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Access requested.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Access requested.')]);
 
         return back();
     }

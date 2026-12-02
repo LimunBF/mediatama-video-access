@@ -24,28 +24,28 @@ export default function CustomerIndex({
 }) {
     return (
         <div className="workspace-page">
-            <Head title="Customers" />
+            <Head title="Pelanggan" />
             <PageIntro
-                title="Customers"
-                description="Manage customer accounts and their access."
+                title="Pelanggan"
+                description="Kelola akun pelanggan dan aksesnya."
                 actions={
                     <Button asChild>
-                        <Link href={routes.create()}>Add customer</Link>
+                        <Link href={routes.create()}>Tambah pelanggan</Link>
                     </Button>
                 }
             />
             <Search
                 url={routes.index.url()}
                 search={search}
-                placeholder="Search by name or email"
+                placeholder="Cari berdasarkan nama atau email"
             />
             {customers.data.length > 0 ? (
-                <TablePanel label="Customer accounts">
+                <TablePanel label="Akun pelanggan">
                     <thead>
                         <tr>
-                            <th scope="col">Name</th>
+                            <th scope="col">Nama</th>
                             <th scope="col">Email</th>
-                            <th scope="col">Actions</th>
+                            <th scope="col">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -68,7 +68,7 @@ export default function CustomerIndex({
                                             <Link
                                                 href={routes.show(customer.id)}
                                             >
-                                                View
+                                                Lihat
                                             </Link>
                                         </Button>
                                         <Button
@@ -96,8 +96,8 @@ export default function CustomerIndex({
                     </tbody>
                 </TablePanel>
             ) : (
-                <EmptyState title="No customers to show">
-                    Try a different name or email, or add a customer.
+                <EmptyState title="Tidak ada pelanggan untuk ditampilkan">
+                    Coba nama atau email lain, atau tambahkan pelanggan.
                 </EmptyState>
             )}
             <Pagination

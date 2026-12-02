@@ -1,44 +1,55 @@
-# Testing plan
+# Rencana pengujian
 
-Use Pest feature tests and isolated MySQL test schema (or compatible SQLite for simple tests; MySQL-specific constraints/concurrency must be checked in MySQL). Assert target is test schema before RefreshDatabase or destructive commands. Storage::fake for upload unit/feature tests; actual tiny MP4 for playback/manual range tests. Freeze server time for expiry tests. Do not test with real customer data.
+Feature test Pest berjalan pada skema MySQL testing yang terisolasi. Bootstrap memeriksa target dan akun MySQL sebelum `RefreshDatabase`. Pengujian unggahan memakai `Storage::fake`, sedangkan pengujian browser memakai MP4 sintetis. Waktu server dikendalikan saat menguji batas kedaluwarsa. Gunakan data sintetis.
 
-| ID  | Scenario                                                   | Expected                                                                     |
-| --- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| T01 | Admin/customer login; guest routes                         | correct redirect; guest blocked                                              |
-| T02 | Public registration endpoint                               | disabled                                                                     |
-| T03 | Customer direct admin CRUD/approval URL                    | forbidden; no data change                                                    |
-| T04 | Admin create/update/delete customer                        | validated, hashed password, forced customer role                             |
-| T05 | Duplicate email/invalid password                           | validation error                                                             |
-| T06 | Valid MP4 upload and metadata edit                         | private file and DB row exist                                                |
-| T07 | Invalid type, oversized upload, URL only                   | rejected                                                                     |
-| T08 | Replace/delete video                                       | metadata consistent; old file cleanup; grants inaccessible after delete      |
-| T09 | Request access as customer                                 | pending own request                                                          |
-| T10 | Duplicate pending/scheduled/active request                 | rejected, no duplicate row                                                   |
-| T11 | Approve with a valid duration or WIB date range            | approved + exactly one grant, correct times                                  |
-| T12 | Invalid duration, past/invalid range or repeated review    | rejected, no extra grant                                                     |
-| T13 | Unapproved/wrong customer/wrong video direct media request | 403                                                                          |
-| T14 | Valid grant before expiry                                  | 200 or 206, private/no-store                                                 |
-| T15 | At exact expiry and later                                  | 403, renewal possible                                                        |
-| T16 | Guest media URL                                            | denied, no video bytes                                                       |
-| T17 | Missing private file                                       | 404 without path leakage                                                     |
-| T18 | Authorized Range bytes=0-99                                | 206, Content-Range and correct bytes; invalid range 416 where applicable     |
-| T19 | Expired Range request                                      | denied before binary response                                                |
-| T20 | Optional rejected/revoked access                           | cannot play; request again allowed                                           |
-| T21 | Concurrent requests/approval                               | one pending/grant; verify two MySQL connections contend on the customer lock |
-| T22 | Cascade delete customer                                    | dependent grants gone; cannot authenticate/stream                            |
+| ID  | Skenario                                                                  | Hasil yang diharapkan                                                                                 |
+| --- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| T01 | Login admin dan pelanggan serta rute tamu                                 | Pengalihan sesuai peran dan akses tamu ditolak                                                        |
+| T02 | Endpoint pendaftaran publik                                               | Dinonaktifkan                                                                                         |
+| T03 | Pelanggan membuka URL CRUD atau persetujuan admin                         | Akses ditolak dan data tetap sama                                                                     |
+| T04 | Admin membuat, mengubah, dan menghapus pelanggan                          | Data divalidasi, kata sandi di-hash, dan peran ditetapkan ke pelanggan                                |
+| T05 | Email duplikat atau kata sandi tidak valid                                | Kesalahan validasi                                                                                    |
+| T06 | Unggah MP4 valid dan ubah metadata                                        | File privat dan baris database tersedia                                                               |
+| T07 | Tipe salah, file terlalu besar, atau hanya URL                            | Ditolak                                                                                               |
+| T08 | Ganti dan hapus video                                                     | Metadata konsisten, file lama dibersihkan, dan izin terkait tidak dapat digunakan setelah penghapusan |
+| T09 | Pelanggan mengajukan akses                                                | Permintaan milik pelanggan menunggu persetujuan                                                       |
+| T10 | Permintaan ganda saat ada permintaan tertunda atau izin terjadwal/aktif   | Ditolak tanpa baris duplikat                                                                          |
+| T11 | Persetujuan berdasarkan durasi atau rentang waktu WIB yang valid          | Tepat satu izin dibuat dengan waktu yang benar                                                        |
+| T12 | Durasi tidak valid, rentang berlalu atau tidak valid, atau tinjauan ulang | Ditolak tanpa izin baru                                                                               |
+| T13 | Permintaan media tanpa izin atau dari akun/video yang berbeda             | 403                                                                                                   |
+| T14 | Izin aktif sebelum kedaluwarsa                                            | 200 atau 206 dengan cache `private, no-store`                                                         |
+| T15 | Tepat saat kedaluwarsa dan setelahnya                                     | 403 dan pelanggan dapat mengajukan ulang                                                              |
+| T16 | Tamu membuka URL media                                                    | Ditolak tanpa mengirim data video                                                                     |
+| T17 | File privat hilang                                                        | 404 tanpa membocorkan path                                                                            |
+| T18 | HTTP Range `bytes=0-99` dengan izin aktif                                 | 206, `Content-Range` dan byte yang benar. Rentang yang tidak dapat dipenuhi mendapat 416.             |
+| T19 | HTTP Range dengan izin kedaluwarsa                                        | Ditolak sebelum pengiriman data video                                                                 |
+| T20 | Permintaan ditolak atau izin dicabut                                      | Video tidak dapat diputar dan akses dapat diajukan ulang. Kontrol pencabutan bersifat opsional.       |
+| T21 | Pengajuan dan persetujuan bersamaan                                       | Satu permintaan atau izin dibuat. Dua koneksi MySQL memperebutkan lock pelanggan.                     |
+| T22 | Penghapusan pelanggan                                                     | Izin terkait terhapus dan akun tidak dapat masuk atau memutar video                                   |
 
-Manual browser: admin creates customer and uploads playable MP4; customer requests; admin approves for 1 minute; customer plays and seeks; wait until boundary; player clears, fresh media request denied, repeat request works. Verify direct URL in private window and second customer. Check responsive layout, keyboard navigation, upload errors and progress. Browser buffering may contain already delivered data; disclose this limitation. Check PHP upload limits with a real upload. Test fresh installation using a separate disposable schema. Run build, typecheck/lint scripts, feature tests; record actual results and remaining limitations.
+Dalam pengujian browser, buat pelanggan dan unggah MP4 yang dapat diputar. Ajukan akses, setujui selama satu menit, putar video, dan geser posisi putar. Saat izin berakhir, pastikan pemutar melepas sumber video, permintaan media baru ditolak, dan pelanggan bisa mengajukan ulang. Uji URL langsung di jendela privat dan dengan pelanggan kedua. Periksa tampilan responsif, navigasi keyboard, kesalahan unggahan, dan indikator progres. Buffer browser dapat menyimpan data yang sudah diterima.
 
-Delivery checks: no .env, secrets, real database, private videos, vendor/node_modules, or large media committed; only synthetic SQL and sample credentials. Include reproducible media demo instructions or appropriately licensed tiny sample. Verify GitHub link access before manual submission.
+Sebelum pengiriman, periksa batas unggahan PHP, kedua jalur pemasangan pada skema terpisah, build, TypeScript, lint, dan feature test. Simpan kredensial, unggahan privat, log, dan dependensi lokal di luar Git. Pastikan tautan repositori dapat diakses sebelum dikirim secara manual.
 
-## Phase 7.3 verification
+## Verifikasi Fase 7.3
 
-| Scope                                    | Evidence                                                                                                                                                                                                                                                                                 |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FR01–FR03 Authentication, roles and CRUD | Authentication, Foundation, AdminCustomer and AdminVideo feature tests. Chromium verified both roles, customer create/edit/delete, a real MP4 upload, admin preview, video metadata update and video deletion.                                                                           |
-| FR04–FR05 Requests and review            | AccessWorkflow tests cover ownership, invalid inputs, duplicates, transactional rollback and MySQL lock contention. Chromium verified request, rejection and renewal, immediate approval, WIB scheduling and duplicate denials.                                                          |
-| FR06–FR07 Playback and renewal           | ProtectedPlayback tests cover GET, HEAD, ranges, exact start and expiry, and denied requests for wrong video, role or customer. Chromium decoded an H.264 MP4, sought to 55 seconds, stopped and cleared the player at expiry, denied fresh Range and HEAD requests and allowed renewal. |
-| FR08 Database                            | Confirmed the five business tables and foreign keys on the dedicated development database. Foundation tests cover constraints, cascades and synthetic seeds. The SQL export is a Phase 8 deliverable.                                                                                    |
-| FR09 Delivery                            | Reproducible packaging, fresh setup and manual submission remain Phase 8 deliverables.                                                                                                                                                                                                   |
+| Cakupan                                 | Bukti                                                                                                                                                                                                                                                                            |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR01–FR03 Autentikasi, peran, dan CRUD  | Feature test Authentication, Foundation, AdminCustomer, dan AdminVideo. Chromium memeriksa login kedua peran, CRUD pelanggan, unggahan MP4, pratinjau admin, perubahan metadata, dan penghapusan video.                                                                          |
+| FR04–FR05 Permintaan dan tinjauan       | AccessWorkflow menguji kepemilikan, input tidak valid, duplikasi, rollback, dan lock MySQL. Chromium memeriksa pengajuan, penolakan, pengajuan ulang, persetujuan langsung, rentang waktu WIB, dan penolakan permintaan ganda.                                                   |
+| FR06–FR07 Pemutaran dan pengajuan ulang | ProtectedPlayback menguji GET, HEAD, HTTP Range, batas waktu, serta penolakan untuk video, peran, atau pelanggan yang berbeda. Chromium memutar MP4 H.264, menggeser ke detik ke-55, melepas sumber saat kedaluwarsa, menolak Range dan HEAD baru, dan menerima pengajuan ulang. |
+| FR08 Database                           | Lima tabel bisnis dan foreign key diverifikasi di database pengembangan khusus. Foundation menguji constraint, cascade, dan seeder sintetis. Ekspor SQL disiapkan pada Fase 8.                                                                                                   |
+| FR09 Pengiriman                         | Pengemasan dan instalasi bersih dilakukan pada Fase 8. Pengiriman tetap merupakan langkah manual.                                                                                                                                                                                |
 
-Full isolated MySQL Pest suite passed with 88 tests, 660 assertions and three existing two-factor skips. Production frontend build, TypeScript, frontend lint and formatting, Pint, PHPStan and git diff checks passed. Composer and npm reported zero advisories. Chromium verified the mobile approval dialog's Escape and focus behavior. The synthetic customer and video were deleted and the private video directory was empty afterward.
+Pada Fase 7.3, 88 tes Pest MySQL lulus dengan 660 assertion dan tiga skip untuk autentikasi dua faktor. Build, TypeScript, lint dan format frontend, Pint, PHPStan, dan pemeriksaan Git lulus. Audit Composer dan npm melaporkan nol advisory. Chromium memeriksa Escape dan pengembalian fokus pada dialog persetujuan seluler. Pelanggan dan video sintetis dihapus, lalu direktori video privat diverifikasi kosong.
+
+## Cakupan pengiriman Fase 8
+
+| Persyaratan                                                       | Bukti akhir                                                                                                                                                                                                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR01–FR03 Autentikasi, peran, dan CRUD                            | Bukti Fase 7.3 berlaku. Kedua akun sintetis berhasil masuk pada kedua jalur instalasi Fase 8.                                                                                                                 |
+| FR04–FR07 Permintaan, persetujuan, pemutaran, dan pengajuan ulang | Fase 7.3 memeriksa kedua metode persetujuan, batas waktu akses, dan pengajuan ulang. Fase 8 memeriksa pengajuan baru, persetujuan, dan pemutaran MP4 pada instalasi melalui impor SQL.                        |
+| FR08 Database                                                     | Lima tabel bisnis memiliki foreign key. Kedua jalur instalasi diverifikasi pada skema MySQL kosong yang terisolasi. Ekspor berisi skema, riwayat migration, dan peran. Seeder membuat akun demo secara lokal. |
+| FR09 Pengiriman                                                   | README, ekspor SQL, arsitektur, dan tangkapan layar siap secara lokal. Publikasi GitHub, verifikasi CI di GitHub, dan pengiriman tes teknis masih menunggu persetujuan.                                       |
+
+Aplikasi mencakup persetujuan terjadwal, dashboard, pencarian dan filter, hitung mundur pemutaran, progres unggahan, dan tampilan gelap. Kontrol pencabutan izin serta grafik bersifat opsional. Antarmuka menggunakan Bahasa Indonesia sejak Fase 8.1.

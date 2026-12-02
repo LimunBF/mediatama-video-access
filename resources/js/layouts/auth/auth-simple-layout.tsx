@@ -29,7 +29,7 @@ export default function AuthSimpleLayout({
                             VideoAccess
                         </span>
                         <span className="block text-sm text-muted-foreground">
-                            Video Access Management System
+                            Sistem Pengelolaan Akses Video
                         </span>
                     </span>
                 </Link>

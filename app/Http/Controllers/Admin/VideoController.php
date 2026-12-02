@@ -39,7 +39,7 @@ class VideoController extends Controller
     {
         $description = $request->validated('description');
         $storage->save($request->user(), ['title' => $request->string('title')->toString(), 'description' => is_string($description) ? $description : null], $request->file('video'));
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Video uploaded.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Video uploaded.')]);
 
         return to_route('admin.videos.index');
     }
@@ -62,7 +62,7 @@ class VideoController extends Controller
     {
         $description = $request->validated('description');
         $storage->save($request->user(), ['title' => $request->string('title')->toString(), 'description' => is_string($description) ? $description : null], $request->file('video'), $video);
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Video updated.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Video updated.')]);
 
         return to_route('admin.videos.index');
     }
@@ -71,7 +71,7 @@ class VideoController extends Controller
     {
         Gate::authorize('delete', $video);
         $storage->delete($video);
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Video deleted.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Video deleted.')]);
 
         return to_route('admin.videos.index');
     }

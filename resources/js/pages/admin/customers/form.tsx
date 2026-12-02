@@ -28,13 +28,13 @@ export default function CustomerForm({
     }
     return (
         <div className="workspace-page max-w-xl">
-            <Head title={customer ? 'Edit customer' : 'Add customer'} />
+            <Head title={customer ? 'Edit pelanggan' : 'Tambah pelanggan'} />
             <PageIntro
-                title={customer ? 'Edit customer' : 'Add customer'}
+                title={customer ? 'Edit pelanggan' : 'Tambah pelanggan'}
                 description={
                     customer
-                        ? 'Update account details or set a new password.'
-                        : 'Create an account so the customer can sign in and request video access.'
+                        ? 'Perbarui detail akun atau atur kata sandi baru.'
+                        : 'Buat akun agar pelanggan dapat masuk dan mengajukan akses video.'
                 }
             />
             <form
@@ -43,7 +43,7 @@ export default function CustomerForm({
                 aria-busy={form.processing}
             >
                 <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
+                    <Label htmlFor="name">Nama</Label>
                     <Input
                         id="name"
                         autoComplete="name"
@@ -69,7 +69,7 @@ export default function CustomerForm({
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="password">
-                        {customer ? 'New password (optional)' : 'Password'}
+                        {customer ? 'Kata sandi baru (opsional)' : 'Kata sandi'}
                     </Label>
                     <Input
                         id="password"
@@ -91,8 +91,8 @@ export default function CustomerForm({
                             id="password-hint"
                             className="text-sm text-muted-foreground"
                         >
-                            Leave both password fields empty to keep the current
-                            password.
+                            Kosongkan kedua kolom kata sandi untuk
+                            mempertahankan kata sandi saat ini.
                         </p>
                     )}
                     <InputError
@@ -102,7 +102,7 @@ export default function CustomerForm({
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="password_confirmation">
-                        Confirm password
+                        Konfirmasi kata sandi
                     </Label>
                     <Input
                         id="password_confirmation"
@@ -121,13 +121,13 @@ export default function CustomerForm({
                 <div className="flex gap-2">
                     <Button disabled={form.processing}>
                         {form.processing
-                            ? 'Saving…'
+                            ? 'Menyimpan…'
                             : customer
-                              ? 'Save changes'
-                              : 'Create customer'}
+                              ? 'Simpan perubahan'
+                              : 'Buat akun pelanggan'}
                     </Button>
                     <Button variant="outline" asChild>
-                        <Link href={routes.index()}>Cancel</Link>
+                        <Link href={routes.index()}>Batal</Link>
                     </Button>
                 </div>
             </form>

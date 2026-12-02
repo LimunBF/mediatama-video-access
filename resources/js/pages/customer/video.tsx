@@ -110,7 +110,7 @@ export default function VideoDetails({
         <div className="workspace-page max-w-5xl">
             <Head title={video.title} />
             <Button asChild variant="outline">
-                <Link href={index()}>Back to catalog</Link>
+                <Link href={index()}>Kembali ke katalog</Link>
             </Button>
             <PageIntro title={video.title} />
             {video.description && (
@@ -128,27 +128,28 @@ export default function VideoDetails({
                 />
                 {status === 'scheduled' && (
                     <p className="text-sm">
-                        Playback becomes available at the scheduled start time.
+                        Video dapat diputar saat akses terjadwal dimulai.
                     </p>
                 )}
                 {(expired || status === 'expired') && (
                     <p role="status" className="text-sm">
-                        Your access has expired. You can request access again.
+                        Akses Anda sudah kedaluwarsa. Anda dapat mengajukan
+                        ulang.
                     </p>
                 )}
                 {status === 'pending' && (
                     <p className="text-sm">
-                        Your request is waiting for review.
+                        Permintaan Anda menunggu persetujuan.
                     </p>
                 )}
                 {status === 'rejected' && (
                     <p className="text-sm">
-                        Your request was rejected. You can request access again.
+                        Permintaan Anda ditolak. Anda dapat mengajukan ulang.
                     </p>
                 )}
                 {active && expiry !== null && (
                     <p className="text-sm">
-                        Time remaining{' '}
+                        Sisa waktu{' '}
                         <span className="ml-1 rounded-md bg-primary/10 px-2 py-1 font-mono font-medium text-primary tabular-nums">
                             {formatRemaining(Math.ceil((expiry - now) / 1000))}
                         </span>
@@ -160,8 +161,8 @@ export default function VideoDetails({
                     {mediaError ? (
                         <div className="space-y-3 rounded-xl border bg-card p-4">
                             <p role="alert">
-                                Playback is unavailable. Retry to check your
-                                access and reload the player.
+                                Video tidak dapat diputar. Coba lagi untuk
+                                memeriksa akses dan memuat ulang pemutar.
                             </p>
                             <Button
                                 variant="outline"
@@ -176,7 +177,7 @@ export default function VideoDetails({
                                     });
                                 }}
                             >
-                                Retry playback
+                                Coba putar lagi
                             </Button>
                         </div>
                     ) : (
@@ -186,7 +187,7 @@ export default function VideoDetails({
                                     role="status"
                                     className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-black/60 text-sm text-white"
                                 >
-                                    Loading video…
+                                    Memuat video…
                                 </p>
                             )}
                             <video
@@ -206,7 +207,7 @@ export default function VideoDetails({
                                     refreshPlayback();
                                 }}
                             >
-                                Your browser does not support video playback.
+                                Browser Anda tidak mendukung pemutaran video.
                             </video>
                         </div>
                     )}
@@ -223,10 +224,10 @@ export default function VideoDetails({
                     }
                 >
                     {form.processing
-                        ? 'Requesting…'
+                        ? 'Mengajukan…'
                         : status
-                          ? 'Request again'
-                          : 'Request access'}
+                          ? 'Ajukan ulang'
+                          : 'Ajukan akses'}
                 </Button>
             )}
             <InputError message={form.errors.access} />

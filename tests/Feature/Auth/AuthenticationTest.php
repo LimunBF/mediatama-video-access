@@ -57,5 +57,23 @@ test('users are rate limited', function () {
         'password' => 'wrong-password',
     ]);
 
-    $response->assertTooManyRequests();
+    $response->assertTooManyRequests()
+        ->assertHeader('Retry-After');
+});
+
+test('sign-in errors are presented in Indonesian', function () {
+    app()->setLocale('id');
+
+    $this->post(route('login.store'), [])
+        ->assertSessionHasErrors([
+            'email' => 'Alamat email wajib diisi.',
+            'password' => 'Kata sandi wajib diisi.',
+        ]);
+
+    $user = User::factory()->create();
+
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password'])
+        ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
+
+    $this->assertGuest();
 });

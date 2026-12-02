@@ -51,7 +51,7 @@ class VideoStorage
                 throw $exception;
             }
             report($exception);
-            throw ValidationException::withMessages(['video' => 'Video could not be saved. Please try again.']);
+            throw ValidationException::withMessages(['video' => __('Video could not be saved. Please try again.')]);
         }
 
         if ($newPath && $oldPath) {

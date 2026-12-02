@@ -15,18 +15,18 @@ import {
 
 export const adminVisitErrors = {
     onHttpException: () => {
-        toast.error('The request could not be completed. Please try again.');
+        toast.error('Permintaan gagal diproses. Silakan coba lagi.');
         return false as const;
     },
     onNetworkError: () => {
-        toast.error('The connection failed. Please try again.');
+        toast.error('Koneksi gagal. Silakan coba lagi.');
     },
 };
 
 export function Search({
     url,
     search,
-    placeholder = 'Search by title',
+    placeholder = 'Cari berdasarkan judul',
 }: {
     url: string;
     search: string;
@@ -51,7 +51,7 @@ export function Search({
         <form
             onSubmit={submit}
             className="flex w-full max-w-lg gap-2"
-            aria-label="Search results"
+            aria-label="Hasil pencarian"
             aria-busy={loading}
         >
             <div className="relative min-w-0 flex-1">
@@ -69,7 +69,7 @@ export function Search({
                 />
             </div>
             <Button className="min-h-10" disabled={loading}>
-                {loading ? 'Searching…' : 'Search'}
+                {loading ? 'Mencari…' : 'Cari'}
             </Button>
         </form>
     );
@@ -84,19 +84,19 @@ export function Pagination({
 }) {
     if (!previous && !next) return null;
     return (
-        <nav aria-label="Pagination" className="flex justify-end gap-2">
+        <nav aria-label="Navigasi halaman" className="flex justify-end gap-2">
             {previous && (
                 <Button variant="outline" asChild>
                     <Link className="min-h-10" href={previous}>
                         <ChevronLeft aria-hidden="true" />
-                        Previous
+                        Sebelumnya
                     </Link>
                 </Button>
             )}
             {next && (
                 <Button variant="outline" asChild>
                     <Link className="min-h-10" href={next}>
-                        Next
+                        Berikutnya
                         <ChevronRight aria-hidden="true" />
                     </Link>
                 </Button>
@@ -126,18 +126,17 @@ export function DeleteConfirmation({
                     variant="ghost"
                     size="sm"
                     className="min-h-10 text-rose-700 hover:text-rose-800 dark:text-rose-300 dark:hover:text-rose-200"
-                    aria-label={'Delete ' + item}
+                    aria-label={'Hapus ' + item}
                 >
-                    Delete
+                    Hapus
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-card">
                 <DialogTitle className="pr-10 wrap-anywhere">
-                    Delete {item}?
+                    Hapus {item}?
                 </DialogTitle>
                 <DialogDescription>
-                    This permanently deletes the record and related access
-                    history.
+                    Data dan riwayat akses terkait akan dihapus permanen.
                 </DialogDescription>
                 <DialogFooter>
                     <Button
@@ -145,7 +144,7 @@ export function DeleteConfirmation({
                         onClick={() => setOpen(false)}
                         disabled={form.processing}
                     >
-                        Cancel
+                        Batal
                     </Button>
                     <Button
                         variant="destructive"
@@ -157,7 +156,7 @@ export function DeleteConfirmation({
                             })
                         }
                     >
-                        {form.processing ? 'Deleting…' : 'Delete permanently'}
+                        {form.processing ? 'Menghapus…' : 'Hapus permanen'}
                     </Button>
                 </DialogFooter>
             </DialogContent>

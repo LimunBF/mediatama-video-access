@@ -11,6 +11,16 @@ const statusColors: Record<string, string> = {
         'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200',
 };
 
+const statusLabels: Record<string, string> = {
+    pending: 'Menunggu persetujuan',
+    approved: 'Disetujui',
+    rejected: 'Ditolak',
+    scheduled: 'Terjadwal',
+    active: 'Aktif',
+    expired: 'Kedaluwarsa',
+    revoked: 'Dicabut',
+};
+
 export type Access = {
     status: string;
     starts_at: string | null;
@@ -22,7 +32,7 @@ export type PageList<T> = {
     next_page_url: string | null;
 };
 
-const jakartaDate = new Intl.DateTimeFormat('en-GB', {
+const jakartaDate = new Intl.DateTimeFormat('id-ID', {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: 'Asia/Jakarta',
@@ -36,23 +46,20 @@ export function AccessStatus({ access }: { access: Access | null }) {
     const status = access?.status ?? 'not requested';
     return (
         <div className="space-y-1">
-            <Badge
-                className={cn('capitalize', statusColors[status])}
-                variant="secondary"
-            >
-                {status}
+            <Badge className={cn(statusColors[status])} variant="secondary">
+                {statusLabels[status] ?? 'Belum diajukan'}
             </Badge>
             {access?.starts_at && (
                 <div className="text-sm text-muted-foreground">
                     <p>
-                        Starts{' '}
+                        Mulai{' '}
                         <time dateTime={access.starts_at}>
                             {formatAccessDate(access.starts_at)}
                         </time>
                     </p>
                     {access.expires_at && (
                         <p>
-                            Ends{' '}
+                            Berakhir{' '}
                             <time dateTime={access.expires_at}>
                                 {formatAccessDate(access.expires_at)}
                             </time>

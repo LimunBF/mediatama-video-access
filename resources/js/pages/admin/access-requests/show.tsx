@@ -53,7 +53,7 @@ function ReviewDialog({
         starts_at: '',
         expires_at: '',
     });
-    const action = rejection ? 'Reject' : 'Approve';
+    const action = rejection ? 'Tolak' : 'Setujui';
     return (
         <Dialog
             open={open}
@@ -68,12 +68,12 @@ function ReviewDialog({
             </DialogTrigger>
             <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-card">
                 <DialogTitle className="pr-10">
-                    {action} access request
+                    {action} permintaan akses
                 </DialogTitle>
                 <DialogDescription>
                     {rejection
-                        ? 'The customer can request access again after rejection.'
-                        : 'Choose immediate access or schedule a date range.'}
+                        ? 'Pelanggan dapat mengajukan ulang setelah permintaan ditolak.'
+                        : 'Pilih akses berdasarkan durasi atau tentukan rentang waktu.'}
                 </DialogDescription>
                 <form
                     className="space-y-4"
@@ -93,7 +93,7 @@ function ReviewDialog({
                         <>
                             <div className="grid gap-2">
                                 <Label htmlFor="approval-method">
-                                    Approval method
+                                    Metode persetujuan
                                 </Label>
                                 <select
                                     id="approval-method"
@@ -112,10 +112,10 @@ function ReviewDialog({
                                     }}
                                 >
                                     <option value="duration">
-                                        Start immediately
+                                        Berdasarkan durasi
                                     </option>
                                     <option value="schedule">
-                                        Schedule dates
+                                        Rentang waktu
                                     </option>
                                 </select>
                                 <InputError
@@ -126,7 +126,7 @@ function ReviewDialog({
                             {form.data.method === 'duration' ? (
                                 <div className="grid gap-2">
                                     <Label htmlFor="duration">
-                                        Duration (maximum 7 days)
+                                        Durasi (maksimal 7 hari)
                                     </Label>
                                     <Input
                                         id="duration"
@@ -147,7 +147,7 @@ function ReviewDialog({
                                         }
                                     />
                                     <select
-                                        aria-label="Duration unit"
+                                        aria-label="Satuan durasi"
                                         className="h-10 rounded-md border border-input bg-card px-3 text-sm"
                                         {...fieldError(
                                             'duration-unit',
@@ -161,16 +161,16 @@ function ReviewDialog({
                                             )
                                         }
                                     >
-                                        <option value="minutes">Minutes</option>
-                                        <option value="hours">Hours</option>
-                                        <option value="days">Days</option>
+                                        <option value="minutes">Menit</option>
+                                        <option value="hours">Jam</option>
+                                        <option value="days">Hari</option>
                                     </select>
                                     <p
                                         id="duration-hint"
                                         className="text-sm text-muted-foreground"
                                     >
-                                        Access starts at approval and lasts for
-                                        the selected duration.
+                                        Akses dimulai saat permintaan disetujui
+                                        dan berlaku selama durasi yang dipilih.
                                     </p>
                                     <InputError
                                         id="duration-error"
@@ -187,12 +187,12 @@ function ReviewDialog({
                                         id="schedule-hint"
                                         className="rounded-lg border bg-muted p-3 text-sm"
                                     >
-                                        Enter both dates in Asia/Jakarta time
-                                        (WIB, UTC+7). Access ends at the
-                                        expiration time.
+                                        Masukkan waktu mulai dan berakhir dalam
+                                        zona Asia/Jakarta (WIB, UTC+7). Akses
+                                        berakhir pada waktu yang ditentukan.
                                     </p>
                                     <Label htmlFor="starts-at">
-                                        Start (WIB)
+                                        Mulai (WIB)
                                     </Label>
                                     <Input
                                         id="starts-at"
@@ -217,7 +217,7 @@ function ReviewDialog({
                                         message={form.errors.starts_at}
                                     />
                                     <Label htmlFor="expires-at">
-                                        Expiration (WIB)
+                                        Berakhir (WIB)
                                     </Label>
                                     <Input
                                         id="expires-at"
@@ -253,13 +253,13 @@ function ReviewDialog({
                             disabled={form.processing}
                             onClick={() => setOpen(false)}
                         >
-                            Cancel
+                            Batal
                         </Button>
                         <Button
                             disabled={form.processing}
                             variant={rejection ? 'destructive' : 'default'}
                         >
-                            {form.processing ? 'Saving…' : action}
+                            {form.processing ? 'Menyimpan…' : action}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -271,26 +271,26 @@ function ReviewDialog({
 export default function RequestDetails({ item }: { item: Item }) {
     return (
         <div className="workspace-page">
-            <Head title="Access request details" />
+            <Head title="Detail permintaan akses" />
             <PageIntro
                 title={item.video}
-                description="Access request details"
+                description="Detail permintaan akses"
             />
             <dl className="grid gap-5 rounded-xl border bg-card p-4 sm:grid-cols-2 sm:p-6">
                 <div>
-                    <dt className="text-sm text-muted-foreground">Customer</dt>
+                    <dt className="text-sm text-muted-foreground">Pelanggan</dt>
                     <dd className="font-medium wrap-anywhere">
                         {item.customer}
                     </dd>
                     <dd className="text-sm wrap-anywhere">{item.email}</dd>
                 </div>
                 <div>
-                    <dt className="text-sm text-muted-foreground">Requested</dt>
+                    <dt className="text-sm text-muted-foreground">Diajukan</dt>
                     <dd>{formatAccessDate(item.requested_at)}</dd>
                 </div>
                 <div>
                     <dt className="mb-1 text-sm text-muted-foreground">
-                        Access window
+                        Periode akses
                     </dt>
                     <dd>
                         <AccessStatus access={item} />
@@ -299,9 +299,9 @@ export default function RequestDetails({ item }: { item: Item }) {
                 {item.reviewed_at && (
                     <div>
                         <dt className="text-sm text-muted-foreground">
-                            Reviewed
+                            Ditinjau
                         </dt>
-                        <dd>{item.reviewer ?? 'Administrator'}</dd>
+                        <dd>{item.reviewer ?? 'Admin'}</dd>
                         <dd className="text-sm">
                             {formatAccessDate(item.reviewed_at)}
                         </dd>
@@ -310,7 +310,7 @@ export default function RequestDetails({ item }: { item: Item }) {
             </dl>
             <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline">
-                    <Link href={index()}>Back to requests</Link>
+                    <Link href={index()}>Kembali ke permintaan</Link>
                 </Button>
                 {item.status === 'pending' && (
                     <>

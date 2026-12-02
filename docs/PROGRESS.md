@@ -104,6 +104,25 @@
 - Repository checks found no tracked or unignored credentials, test media, browser scripts, logs, vendor or node_modules. Machine-specific paths remain in the local planning examples. Unreferenced legacy favicon images remain. Delivery hygiene will be checked again during packaging.
 - Phase 7.3 and the overall Phase 7 gate passed. In-flight responses and previously delivered or buffered video bytes cannot be recalled. Phase 8 remains pending authorization.
 
+## 2026-12-02 — Phase 8 final delivery preparation
+
+- Added the README, verified stack versions, reviewer setup for both database paths, demo account instructions, workflow and test commands. Updated the architecture, ERD reference, schema notes and requirement traceability. FR01–FR08 are complete. The local package is ready for FR09. GitHub publication and assessment submission await explicit approval.
+- Exported the 13 migrated tables from the verified disposable schema. The export includes four migration records and the two roles. It contains no users, credentials, sessions, reset tokens, video rows or uploaded files. The SQL applies to an empty schema selected by the operator.
+- Used a Git archive of the clean application source and installed the locked dependencies with `composer install` and `npm ci`. Verified the MySQL account was restricted to `mediatama_video_access_test` before resetting it. Generated the application key, ran all four migrations, seeded both demo roles, built frontend assets, started Laravel and signed in as both users in Chromium. Then reset the same isolated schema to zero tables, imported the SQL through the native MySQL client, confirmed all migrations were marked as run, seeded again and signed in as both demo users.
+- Captured seven Chromium screenshots in `docs/screenshots/` using synthetic records, approximately 466 KiB total. Verified request creation, immediate approval and actual H.264 playback on the SQL-imported installation. Deleted the synthetic video, verified its stream returned 404, and cleared the disposable demo records. Only the dedicated test schema was reset.
+- Full isolated MySQL Pest run passed with 88 tests, 660 assertions and three existing skips for disabled two-factor authentication. Frontend production build, TypeScript, frontend lint and format checks, Pint, PHPStan and Git whitespace checks passed. The build retains an optional font fallback warning.
+- Updated the GitHub Actions workflow to provision MySQL for the existing test guard and matched the Node major to the verified build. The workflow YAML parsed locally. Hosted GitHub Actions verification remains pending publication.
+- Delivery hygiene checks confirmed the dependency lockfiles are present and private environment files, demo credentials, uploads, dependency folders, logs and browser scratch artifacts are excluded. Runtime application source stayed under feature freeze. Already delivered MP4 data cannot be recalled.
+- Phase 8 acceptance gate passed for local delivery. No commit, push, deployment or submission was performed.
+
 ## Work log template
 
 Date / phase / changes / commands / actual results / blockers / next step.
+
+## 2026-12-02 — Fase 8.1 lokalisasi dan persiapan pengiriman
+
+- Melokalkan halaman masuk dan pengaturan kata sandi, dashboard, navigasi, pengelolaan pelanggan dan video, permintaan akses, kedua metode persetujuan, pemutar video, pengaturan akun, label aksesibilitas, notifikasi, validasi, dan halaman kesalahan. Laravel menggunakan locale `id` dengan fallback `en`. Format tanggal mengikuti `id-ID` dalam Asia/Jakarta (WIB). Penyimpanan UTC dan batas otorisasi tetap berlaku.
+- Memperbarui README, arsitektur, ERD, rencana pengujian, dan komentar header ekspor SQL. Menambahkan dua variabel kata sandi demo kosong di `.env.example` beserta petunjuk seeding. Hanya pengaturan locale yang disesuaikan di `.env` lokal. Kredensial dan akun demo yang sudah ada dipertahankan.
+- Chromium mengambil tujuh tangkapan layar dengan fixture sintetis pada MySQL testing terisolasi. Alur browser memverifikasi kedua peran, validasi masuk, formulir admin, dialog hapus, kedua metode persetujuan, format WIB, pemutaran dan seek MP4, kedaluwarsa, pengajuan ulang, penolakan media untuk izin terjadwal, serta dialog pada mode gelap di lebar 390 px. Pemeriksaan tambahan mencapai halaman 403, 404, dan profil, lalu mencapai batas waktu pada halaman tampilan. Notifikasi pengaturan ulang kata sandi berhasil dirender dalam Bahasa Indonesia tanpa pengiriman email. Fixture dan artefak sementara dibersihkan.
+- Suite Pest MySQL terisolasi lulus dengan 89 tes, 667 assertion, dan tiga skip autentikasi dua faktor yang sudah ada. Build produksi, TypeScript, lint dan format frontend, Pint, PHPStan, dan `git diff --check` lulus. Pemeriksaan dokumentasi memverifikasi 14 tautan relatif, pagar code block, dan struktur dua diagram Mermaid. Build masih menampilkan peringatan fallback font opsional.
+- Fase 8.1 selesai untuk pengiriman lokal. Publikasi GitHub, verifikasi CI di GitHub, dan pengiriman tes teknis masih menunggu persetujuan.

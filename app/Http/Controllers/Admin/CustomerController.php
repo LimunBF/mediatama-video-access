@@ -39,7 +39,7 @@ class CustomerController extends Controller
     {
         $data = $request->validated();
         DB::transaction(fn () => Role::where('name', Role::CUSTOMER)->firstOrFail()->users()->create(Arr::only($data, ['name', 'email', 'password'])));
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Customer created.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Customer created.')]);
 
         return to_route('admin.customers.index');
     }
@@ -65,7 +65,7 @@ class CustomerController extends Controller
             unset($data['password']);
         }
         $customer->update(Arr::only($data, ['name', 'email', 'password']));
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Customer updated.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Customer updated.')]);
 
         return to_route('admin.customers.index');
     }
@@ -74,7 +74,7 @@ class CustomerController extends Controller
     {
         Gate::authorize('delete', $customer);
         DB::transaction(fn () => $customer->delete());
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Customer deleted.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Customer deleted.')]);
 
         return to_route('admin.customers.index');
     }

@@ -66,7 +66,7 @@ class AccessRequestController extends Controller
             };
             $minutes = $request->integer('duration') * $factor;
             if ($minutes > 10080) {
-                throw ValidationException::withMessages(['duration' => 'Duration must be at most 7 days.']);
+                throw ValidationException::withMessages(['duration' => __('Duration must be at most 7 days.')]);
             }
             $access->review($accessRequest, $request->user(), minutes: $minutes);
         } else {
@@ -75,7 +75,7 @@ class AccessRequestController extends Controller
             $access->review($accessRequest, $request->user(), start: $request->date('starts_at', $format, $zone), end: $request->date('expires_at', $format, $zone));
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Access approved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Access approved.')]);
 
         return to_route('admin.access-requests.show', $accessRequest);
     }
@@ -84,7 +84,7 @@ class AccessRequestController extends Controller
     {
         Gate::authorize('review', $accessRequest);
         $access->review($accessRequest, $request->user());
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Access rejected.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Access rejected.')]);
 
         return to_route('admin.access-requests.show', $accessRequest);
     }

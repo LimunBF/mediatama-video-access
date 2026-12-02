@@ -8,7 +8,7 @@ export default function Welcome() {
 
     return (
         <main className="grid min-h-svh place-items-center px-4 py-8">
-            <Head title="Welcome" />
+            <Head title="Selamat datang" />
             <section className="w-full max-w-lg space-y-5 rounded-xl border bg-card p-6 shadow-sm sm:p-10">
                 <div className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground">
                     <AppLogoIcon className="size-7" />
@@ -18,12 +18,12 @@ export default function Welcome() {
                         VideoAccess
                     </h1>
                     <p className="text-muted-foreground">
-                        Video Access Management System
+                        Sistem Pengelolaan Akses Video
                     </p>
                 </div>
                 <Button asChild>
                     <Link href={auth.user ? dashboard() : login()}>
-                        {auth.user ? 'Open workspace' : 'Log in'}
+                        {auth.user ? 'Buka ruang kerja' : 'Masuk'}
                     </Link>
                 </Button>
             </section>

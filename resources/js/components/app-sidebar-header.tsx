@@ -12,7 +12,7 @@ export function AppSidebarHeader({
             <div className="flex items-center gap-2">
                 <SidebarTrigger
                     className="-ml-1 size-11 md:size-8"
-                    aria-label="Toggle workspace navigation"
+                    aria-label="Buka atau tutup navigasi ruang kerja"
                 />
                 {breadcrumbs.length > 0 ? (
                     <Breadcrumbs breadcrumbs={breadcrumbs} />

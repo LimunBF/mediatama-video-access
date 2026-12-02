@@ -1,27 +1,35 @@
-# Architecture
+# Arsitektur
 
-Single Laravel application and repository. Browser React pages render via Inertia; session/cookie authentication and CSRF via Laravel web middleware. No separate API required. Media endpoint returns a normal binary HTTP response, not an Inertia page. Database holds metadata and permission records; private disk holds actual video files.
+VideoAccess adalah satu aplikasi Laravel dengan halaman React yang dirender melalui Inertia. Fortify mengelola autentikasi sesi. Middleware web memverifikasi CSRF pada rute yang mengubah data. Middleware peran melindungi ruang kerja admin dan pelanggan. Policy memeriksa kepemilikan dan izin pada setiap data yang diminta. Pendaftaran publik dinonaktifkan.
 
 ```mermaid
-flowchart TD
- A[Admin React portal] --> I[Inertia and Laravel web routes]
- C[Customer React portal] --> I
- I --> M[Authentication and role middleware]
- M --> P[Controllers and policies]
- P --> S[Approval service]
- S --> D[(MySQL)]
- P --> D
- C --> V[Protected media route]
- V --> G[Video watch policy]
- G --> D
- G --> F[Private filesystem]
- F --> C
+flowchart LR
+    A[Ruang kerja admin] --> W[Rute web Laravel]
+    C[Ruang kerja pelanggan] --> W
+    W --> R[Middleware sesi dan peran]
+    R --> P[Controller dan policy]
+    P --> S[AccessManagement]
+    S --> D[(MySQL)]
+    P --> D
+    P --> V[PrivateVideoResponse]
+    V --> F[File MP4 privat]
+    V --> C
 ```
 
-Controllers: Admin/CustomerController, Admin/VideoController, Admin/AccessRequestController, Customer/VideoController, Customer/AccessRequestController, VideoStreamController. Names may follow actual scaffold. Form Requests for input, VideoPolicy and customer/request authorization, AccessService for request/approval transactions. Eloquent models Role, User, Video, AccessRequest, VideoAccess. No repository abstraction unless justified.
+## Unggahan dan private storage
 
-Routes (proposed): /admin/dashboard; /admin/customers resource; /admin/videos resource; /admin/access-requests list and POST /{request}/approve; /customer/dashboard; /customer/videos; /customer/videos/{video}; POST /customer/videos/{video}/requests; /customer/requests; GET /videos/{video}/stream (auth + policy). Optional reject/revoke POST/PATCH routes. Server-side pagination/filtering for lists. Use route model binding, server identity and policies, avoid trusting client role or user ID. No state changes on GET.
+Controller video admin memvalidasi ekstensi, MIME type yang terdeteksi, dan ukuran MP4. Layanan penyimpanan kemudian menyimpan file dengan nama UUID yang dibuat aplikasi di `storage/app/private/videos`. Database menyimpan metadata dan path relatif privat. Data halaman yang dikirim ke browser tidak memuat path tersebut.
 
-Private storage `storage/app/private/videos` with generated filenames, never public symlink for video files. Stream via Laravel response()->file on trusted local absolute path, verify file exists; set validated video Content-Type and private,no-store cache header. Symfony BinaryFileResponse handles byte range for local files; verify 206/416 in actual runtime. Authorize every request including Range/HEAD; frontend timer pauses and clears source on expiry. Already-delivered bytes and ongoing responses cannot be recalled; no DRM claim. A signed URL alone is not sufficient to enforce user-specific permission. Do not expose original storage paths in Inertia props. Admin preview allowed by policy.
+Saat file diganti, layanan menulis file baru, mengunci baris video, dan menyimpan metadata baru dalam transaksi. File lama dihapus setelah transaksi berhasil. Jika penyimpanan metadata gagal, layanan mencoba menghapus file baru. Saat video dihapus, layanan mengunci dan menghapus data video serta data akses yang terkait sebelum membersihkan file. Kegagalan pembersihan dicatat di log.
 
-Uploads: validate MP4 file and size, use generated filename; store new file before metadata transaction, remove new file on DB failure, remove old file only after successful commit. Log cleanup failures. Deletion removes metadata/access rows transactionally, then file cleanup after commit; deny stream immediately once row gone. Avoid deleting files before commit. Never run shell commands with user-supplied names.
+## Permintaan, persetujuan, dan masa berlaku
+
+`AccessManagement` mengambil lock eksklusif pada baris pelanggan, lalu shared lock pada baris video. Saat admin meninjau permintaan, layanan juga mengunci baris permintaan. Urutan ini memastikan permintaan dan persetujuan untuk pelanggan yang sama diproses secara berurutan. Layanan memeriksa ulang permintaan yang menunggu persetujuan serta izin aktif atau terjadwal selama lock masih dipegang. Persetujuan memperbarui status dan data peninjau serta membuat izin dalam satu transaksi. Foreign key unik membatasi satu izin per permintaan.
+
+Akses berdasarkan durasi dimulai saat admin menyetujui, dengan waktu server sebagai acuan. Rentang waktu dimasukkan dalam Asia/Jakarta (WIB) dan dikonversi ke UTC. Izin aktif jika `starts_at <= waktu server < expires_at`. Aplikasi menentukan kedaluwarsa saat membaca izin, sehingga persetujuan tetap tercatat dalam riwayat. Penolakan mencatat keputusan tanpa membuat izin. [Aturan bisnis](BUSINESS_RULES.md) · [ERD](DATABASE_SCHEMA.md)
+
+## Pemutaran terlindungi
+
+Stream pelanggan pada `GET /videos/{video}/stream` dan rute HEAD yang sama memerlukan peran pelanggan serta izin aktif untuk akun dan video yang diminta. Pratinjau admin memiliki pemeriksaan izin tersendiri. Keduanya menggunakan respons biner privat yang sama. Layanan hanya membuka path MP4 dengan UUID yang valid di dalam direktori privat. Respons mendukung pemutaran inline dan HTTP Range serta memakai cache `private, no-store`.
+
+Pemutar React memakai timestamp server untuk menampilkan WIB dan menghitung sisa waktu. Pemutar melepas sumber video saat izin berakhir dan memperbarui status di batas jadwal, ketika tab dibuka kembali, atau saat terjadi kesalahan media. Browser dapat memperlambat timer di tab latar belakang. Data yang sudah diterima atau disimpan di buffer, beserta respons yang sedang dikirim, tidak dapat ditarik kembali.

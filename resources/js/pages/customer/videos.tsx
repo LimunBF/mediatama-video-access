@@ -54,12 +54,12 @@ function VideoCard({ video }: { video: Video }) {
                     >
                         <Link href={show(video.id)}>
                             {status === 'active'
-                                ? 'Watch video'
+                                ? 'Tonton video'
                                 : status === 'scheduled'
-                                  ? 'View schedule'
+                                  ? 'Lihat jadwal'
                                   : status === 'pending'
-                                    ? 'View request status'
-                                    : 'Video details'}
+                                    ? 'Lihat status permintaan'
+                                    : 'Detail video'}
                         </Link>
                     </Button>
                     {canRequest && (
@@ -74,10 +74,10 @@ function VideoCard({ video }: { video: Video }) {
                             }
                         >
                             {form.processing
-                                ? 'Requesting…'
+                                ? 'Mengajukan…'
                                 : status
-                                  ? 'Request again'
-                                  : 'Request access'}
+                                  ? 'Ajukan ulang'
+                                  : 'Ajukan akses'}
                         </Button>
                     )}
                 </div>
@@ -96,10 +96,10 @@ export default function Catalog({
 }) {
     return (
         <div className="workspace-page">
-            <Head title="Video catalog" />
+            <Head title="Katalog video" />
             <PageIntro
-                title="Video catalog"
-                description="Browse the library and check access for each video."
+                title="Katalog video"
+                description="Telusuri koleksi dan cek akses setiap video."
             />
             <Search url={index.url()} search={search} />
             {videos.data.length ? (
@@ -109,10 +109,10 @@ export default function Catalog({
                     ))}
                 </div>
             ) : (
-                <EmptyState title="No videos to show">
+                <EmptyState title="Tidak ada video untuk ditampilkan">
                     {search
-                        ? 'Try a different title.'
-                        : 'Videos will appear here when they are added to the library.'}
+                        ? 'Coba judul lain.'
+                        : 'Video akan tampil setelah ditambahkan ke koleksi.'}
                 </EmptyState>
             )}
             <Pagination

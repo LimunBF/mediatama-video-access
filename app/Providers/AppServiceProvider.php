@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,6 +40,28 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(User::class, CustomerPolicy::class);
         $this->configureDefaults();
+
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response): ExceptionResponse|Response {
+            $request = $response->request;
+
+            if ($request->expectsJson()
+                || $request->is('api/*', 'videos/*/stream', 'admin/videos/*/preview')
+                || (! $request->acceptsHtml() && ! $request->headers->has('X-Inertia'))
+                || (config('app.debug') && $response->statusCode() === 500)
+                || ! in_array($response->statusCode(), [403, 404, 413, 419, 429, 500, 503], true)) {
+                return $response;
+            }
+
+            $page = $response->render('error', ['status' => $response->statusCode()])->toResponse($request);
+
+            foreach (['Retry-After', 'X-RateLimit-Limit', 'X-RateLimit-Remaining'] as $header) {
+                if ($response->response->headers->has($header)) {
+                    $page->headers->set($header, $response->response->headers->all($header));
+                }
+            }
+
+            return $page;
+        });
     }
 
     /**

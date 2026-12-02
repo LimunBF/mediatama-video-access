@@ -28,25 +28,25 @@ export default function VideoIndex({
 }) {
     return (
         <div className="workspace-page">
-            <Head title="Videos" />
+            <Head title="Video" />
             <PageIntro
-                title="Videos"
-                description="Manage privately stored videos and preview uploads."
+                title="Video"
+                description="Kelola video yang tersimpan secara privat dan tinjau hasil unggahan."
                 actions={
                     <Button asChild>
-                        <Link href={routes.create()}>Upload video</Link>
+                        <Link href={routes.create()}>Unggah video</Link>
                     </Button>
                 }
             />
             <Search url={routes.index.url()} search={search} />
             {videos.data.length > 0 ? (
-                <TablePanel label="Video library">
+                <TablePanel label="Koleksi video">
                     <thead>
                         <tr>
-                            <th scope="col">Title</th>
+                            <th scope="col">Judul</th>
                             <th scope="col">File</th>
-                            <th scope="col">Size</th>
-                            <th scope="col">Actions</th>
+                            <th scope="col">Ukuran</th>
+                            <th scope="col">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -59,7 +59,11 @@ export default function VideoIndex({
                                     {video.original_filename}
                                 </td>
                                 <td className="wrap-anywhere">
-                                    {(video.file_size / 1048576).toFixed(2)} MiB
+                                    {(video.file_size / 1048576).toLocaleString(
+                                        'id-ID',
+                                        { maximumFractionDigits: 2 },
+                                    )}{' '}
+                                    MiB
                                 </td>
                                 <td>
                                     <div className="flex flex-wrap gap-1">
@@ -84,9 +88,8 @@ export default function VideoIndex({
                     </tbody>
                 </TablePanel>
             ) : (
-                <EmptyState title="No videos to show">
-                    Try a different title, or upload an MP4 to start your
-                    library.
+                <EmptyState title="Tidak ada video untuk ditampilkan">
+                    Coba judul lain atau unggah MP4 untuk memulai koleksi.
                 </EmptyState>
             )}
             <Pagination

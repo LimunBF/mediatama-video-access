@@ -31,19 +31,19 @@ export function AppSidebar() {
     const items = auth.isAdmin
         ? [
               dashboardItem,
-              { title: 'Customers', href: customers.index(), icon: Users },
-              { title: 'Videos', href: videos.index(), icon: Video },
+              { title: 'Pelanggan', href: customers.index(), icon: Users },
+              { title: 'Video', href: videos.index(), icon: Video },
               {
-                  title: 'Access requests',
+                  title: 'Permintaan akses',
                   href: accessRequests.index(),
                   icon: BookOpen,
               },
           ]
         : [
               dashboardItem,
-              { title: 'Video catalog', href: catalog.index(), icon: Video },
+              { title: 'Katalog video', href: catalog.index(), icon: Video },
               {
-                  title: 'Request history',
+                  title: 'Riwayat permintaan',
                   href: history.index(),
                   icon: BookOpen,
               },
@@ -56,7 +56,7 @@ export function AppSidebar() {
                         <SidebarMenuButton size="lg" asChild>
                             <Link
                                 href={overview}
-                                aria-label="VideoAccess dashboard"
+                                aria-label="Dashboard VideoAccess"
                             >
                                 <AppLogo />
                             </Link>
@@ -68,7 +68,7 @@ export function AppSidebar() {
             <SidebarContent>
                 <NavMain
                     items={items}
-                    label={auth.isAdmin ? 'Administration' : 'Your workspace'}
+                    label={auth.isAdmin ? 'Administrasi' : 'Ruang kerja Anda'}
                 />
             </SidebarContent>
 

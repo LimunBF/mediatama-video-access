@@ -40,23 +40,23 @@ export default function VideoForm({ video }: { video: Video | null }) {
     }
     return (
         <div className="workspace-page max-w-xl">
-            <Head title={video ? 'Edit video' : 'Upload video'} />
+            <Head title={video ? 'Edit video' : 'Unggah video'} />
             <PageIntro
-                title={video ? 'Edit video' : 'Upload video'}
-                description="MP4 files are stored privately. Maximum file size is 100 MiB."
+                title={video ? 'Edit video' : 'Unggah video'}
+                description="File MP4 disimpan secara privat. Ukuran maksimal 100 MiB."
             />
             {video && (
                 <section className="space-y-2 rounded-xl border bg-card p-4">
-                    <h2 className="font-medium">Admin preview</h2>
+                    <h2 className="font-medium">Pratinjau admin</h2>
                     <video
                         controls
                         preload="metadata"
                         playsInline
-                        aria-label="Current video preview"
+                        aria-label="Pratinjau video saat ini"
                         className="aspect-video w-full rounded-md bg-black"
                         src={routes.preview.url(video.id)}
                     >
-                        Your browser does not support video playback.
+                        Browser Anda tidak mendukung pemutaran video.
                     </video>
                 </section>
             )}
@@ -66,7 +66,7 @@ export default function VideoForm({ video }: { video: Video | null }) {
                 aria-busy={form.processing}
             >
                 <div className="space-y-2">
-                    <Label htmlFor="title">Title</Label>
+                    <Label htmlFor="title">Judul</Label>
                     <Input
                         id="title"
                         {...fieldError('title', form.errors.title)}
@@ -78,7 +78,7 @@ export default function VideoForm({ video }: { video: Video | null }) {
                     <InputError id="title-error" message={form.errors.title} />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="description">Description</Label>
+                    <Label htmlFor="description">Deskripsi</Label>
                     <textarea
                         id="description"
                         {...fieldError('description', form.errors.description)}
@@ -96,7 +96,7 @@ export default function VideoForm({ video }: { video: Video | null }) {
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="video">
-                        {video ? 'Replace file (optional)' : 'Video file'}
+                        {video ? 'Ganti file (opsional)' : 'File video'}
                     </Label>
                     <Input
                         id="video"
@@ -119,11 +119,12 @@ export default function VideoForm({ video }: { video: Video | null }) {
                     >
                         {video ? (
                             <>
-                                Current file: {video.original_filename}. Leave
-                                this empty to keep it.
+                                File saat ini: {video.original_filename}.
+                                Kosongkan kolom ini untuk mempertahankan file
+                                tersebut.
                             </>
                         ) : (
-                            'Choose an MP4 file from your device.'
+                            'Pilih file MP4 dari perangkat Anda.'
                         )}
                     </p>
                     <InputError id="video-error" message={form.errors.video} />
@@ -132,8 +133,8 @@ export default function VideoForm({ video }: { video: Video | null }) {
                     <div className="rounded-lg border bg-muted p-3 text-sm">
                         <label htmlFor="upload-progress">
                             {form.progress.percentage === 100
-                                ? 'Upload complete. Saving video…'
-                                : 'Uploading: ' +
+                                ? 'Unggahan selesai. Menyimpan video…'
+                                : 'Mengunggah: ' +
                                   (form.progress.percentage ?? 0) +
                                   '%'}
                         </label>
@@ -148,13 +149,13 @@ export default function VideoForm({ video }: { video: Video | null }) {
                 <div className="flex gap-2">
                     <Button disabled={form.processing}>
                         {form.processing
-                            ? 'Saving…'
+                            ? 'Menyimpan…'
                             : video
-                              ? 'Save changes'
-                              : 'Upload video'}
+                              ? 'Simpan perubahan'
+                              : 'Unggah video'}
                     </Button>
                     <Button variant="outline" asChild>
-                        <Link href={routes.index()}>Cancel</Link>
+                        <Link href={routes.index()}>Batal</Link>
                     </Button>
                 </div>
             </form>

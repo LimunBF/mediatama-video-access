@@ -24,7 +24,7 @@ export default function History({
     requests: PageList<Item>;
     current: boolean;
 }) {
-    const title = current ? 'Current permissions' : 'Request history';
+    const title = current ? 'Akses saat ini' : 'Riwayat permintaan';
     return (
         <div className="workspace-page">
             <Head title={title} />
@@ -32,17 +32,17 @@ export default function History({
                 title={title}
                 description={
                     current
-                        ? 'Your active and scheduled access windows.'
-                        : 'Track decisions and find past access windows.'
+                        ? 'Lihat periode akses aktif dan terjadwal.'
+                        : 'Pantau hasil permintaan dan lihat riwayat periode akses.'
                 }
             />
-            <nav aria-label="Access requests" className="flex flex-wrap gap-2">
+            <nav aria-label="Permintaan akses" className="flex flex-wrap gap-2">
                 <Button asChild variant={current ? 'outline' : 'default'}>
                     <Link
                         href={index()}
                         aria-current={current ? undefined : 'page'}
                     >
-                        All requests
+                        Semua permintaan
                     </Link>
                 </Button>
                 <Button asChild variant={current ? 'default' : 'outline'}>
@@ -50,7 +50,7 @@ export default function History({
                         href={index({ query: { current: 1 } })}
                         aria-current={current ? 'page' : undefined}
                     >
-                        Current permissions
+                        Akses saat ini
                     </Link>
                 </Button>
             </nav>
@@ -69,7 +69,7 @@ export default function History({
                                     {item.video}
                                 </Link>
                                 <p className="text-sm text-muted-foreground">
-                                    Requested{' '}
+                                    Diajukan{' '}
                                     {formatAccessDate(item.requested_at)}
                                 </p>
                             </div>
@@ -81,18 +81,18 @@ export default function History({
                 <EmptyState
                     title={
                         current
-                            ? 'No active or scheduled access'
-                            : 'No access requests yet'
+                            ? 'Tidak ada akses aktif atau terjadwal'
+                            : 'Belum ada permintaan akses'
                     }
                     action={
                         <Button asChild variant="outline">
-                            <Link href={catalog()}>Browse catalog</Link>
+                            <Link href={catalog()}>Jelajahi katalog</Link>
                         </Button>
                     }
                 >
                     {current
-                        ? 'Approved videos appear here until their access windows end.'
-                        : 'Request access from a video in the catalog.'}
+                        ? 'Video yang sudah disetujui tampil di sini hingga akses berakhir.'
+                        : 'Ajukan akses dari halaman video di katalog.'}
                 </EmptyState>
             )}
             <Pagination

@@ -21,7 +21,7 @@ class AccessManagement
 
             $requests = $customer->accessRequests()->where('video_id', $video->id);
             if ((clone $requests)->where('status', AccessRequest::PENDING)->exists()) {
-                throw ValidationException::withMessages(['access' => 'An access request is already pending.']);
+                throw ValidationException::withMessages(['access' => __('An access request is already pending.')]);
             }
 
             $this->ensureNoCurrentGrant($customer, $video->id, now());
@@ -46,7 +46,7 @@ class AccessManagement
             $request = AccessRequest::query()->lockForUpdate()->findOrFail($request->id);
 
             if ($request->status !== AccessRequest::PENDING) {
-                throw ValidationException::withMessages(['access' => 'This request has already been reviewed.']);
+                throw ValidationException::withMessages(['access' => __('This request has already been reviewed.')]);
             }
 
             $now = now()->startOfSecond();
@@ -63,10 +63,10 @@ class AccessManagement
                 $expiresAt = $end ?? $now->copy()->addMinutes($minutes ?? 0);
 
                 if ($startsAt->lt($now)) {
-                    throw ValidationException::withMessages(['starts_at' => 'Start time must be now or in the future.']);
+                    throw ValidationException::withMessages(['starts_at' => __('Start time must be now or in the future.')]);
                 }
                 if ($expiresAt->lte($startsAt) || $expiresAt->greaterThan('2038-01-19 03:14:07 UTC')) {
-                    throw ValidationException::withMessages(['expires_at' => 'Expiration must be after the start and within the supported timestamp range.']);
+                    throw ValidationException::withMessages(['expires_at' => __('Expiration must be after the start and within the supported timestamp range.')]);
                 }
 
                 $request->videoAccess()->create(['starts_at' => $startsAt->utc(), 'expires_at' => $expiresAt->utc()]);
@@ -90,7 +90,7 @@ class AccessManagement
             ->exists();
 
         if ($exists) {
-            throw ValidationException::withMessages(['access' => 'An active or scheduled grant already exists.']);
+            throw ValidationException::withMessages(['access' => __('An active or scheduled grant already exists.')]);
         }
     }
 }

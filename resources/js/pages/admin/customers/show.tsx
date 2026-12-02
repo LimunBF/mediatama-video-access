@@ -8,15 +8,15 @@ type Customer = { id: number; name: string; email: string; created_at: string };
 export default function CustomerShow({ customer }: { customer: Customer }) {
     return (
         <div className="workspace-page">
-            <Head title="Customer" />
+            <Head title="Pelanggan" />
             <PageIntro
                 title={customer.name}
-                description="Customer account details"
+                description="Detail akun pelanggan"
             />
             <dl className="grid max-w-2xl gap-5 rounded-xl border bg-card p-4 sm:grid-cols-2 sm:p-6">
                 <div>
                     <dt className="text-sm text-muted-foreground">
-                        Email address
+                        Alamat email
                     </dt>
                     <dd className="font-medium wrap-anywhere">
                         {customer.email}
@@ -24,7 +24,7 @@ export default function CustomerShow({ customer }: { customer: Customer }) {
                 </div>
                 <div>
                     <dt className="text-sm text-muted-foreground">
-                        Account created
+                        Akun dibuat
                     </dt>
                     <dd>{formatAccessDate(customer.created_at)}</dd>
                 </div>
@@ -34,7 +34,7 @@ export default function CustomerShow({ customer }: { customer: Customer }) {
                     <Link href={routes.edit(customer.id)}>Edit</Link>
                 </Button>
                 <Button variant="outline" asChild>
-                    <Link href={routes.index()}>Back</Link>
+                    <Link href={routes.index()}>Kembali</Link>
                 </Button>
             </div>
         </div>

@@ -67,19 +67,19 @@ export default function Dashboard(props: Props) {
         props.role === 'admin'
             ? [
                   {
-                      label: 'Total customers',
+                      label: 'Total pelanggan',
                       count: props.stats.customers,
                       icon: Users,
                       href: customers.index.url(),
                   },
                   {
-                      label: 'Total videos',
+                      label: 'Total video',
                       count: props.stats.videos,
                       icon: Film,
                       href: videos.index.url(),
                   },
                   {
-                      label: 'Pending requests',
+                      label: 'Permintaan menunggu persetujuan',
                       count: props.stats.pending,
                       icon: ClipboardList,
                       href: requests.index.url({
@@ -87,7 +87,7 @@ export default function Dashboard(props: Props) {
                       }),
                   },
                   {
-                      label: 'Active access',
+                      label: 'Akses aktif',
                       count: props.stats.active,
                       icon: KeyRound,
                       href: requests.index.url({
@@ -97,25 +97,25 @@ export default function Dashboard(props: Props) {
               ]
             : [
                   {
-                      label: 'Available videos',
+                      label: 'Video tersedia',
                       count: props.stats.videos,
                       icon: Film,
                       href: catalog.index.url(),
                   },
                   {
-                      label: 'Active access',
+                      label: 'Akses aktif',
                       count: props.stats.active,
                       icon: KeyRound,
                       href: permissions,
                   },
                   {
-                      label: 'Pending requests',
+                      label: 'Permintaan menunggu persetujuan',
                       count: props.stats.pending,
                       icon: ClipboardList,
                       href: history.index.url(),
                   },
                   {
-                      label: 'Scheduled access',
+                      label: 'Akses terjadwal',
                       count: props.stats.scheduled,
                       icon: CalendarClock,
                       href: permissions,
@@ -127,17 +127,17 @@ export default function Dashboard(props: Props) {
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-1">
                     <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                        {admin ? 'Admin dashboard' : 'Your video workspace'}
+                        {admin ? 'Dashboard admin' : 'Ruang video Anda'}
                     </h1>
                     <p className="text-sm text-muted-foreground">
                         {admin
-                            ? 'Manage your library and review customer access.'
-                            : 'Find videos, check your permissions, and track requests.'}
+                            ? 'Kelola koleksi video dan tinjau akses pelanggan.'
+                            : 'Temukan video, cek akses, dan pantau permintaan Anda.'}
                     </p>
                 </div>
                 <Button asChild>
                     <Link href={admin ? videos.create() : catalog.index()}>
-                        {admin ? 'Upload video' : 'Browse catalog'}
+                        {admin ? 'Unggah video' : 'Jelajahi katalog'}
                     </Link>
                 </Button>
             </div>
@@ -162,7 +162,7 @@ export default function Dashboard(props: Props) {
                             </span>
                             <span>
                                 <span className="block text-2xl font-semibold tabular-nums">
-                                    {count.toLocaleString()}
+                                    {count.toLocaleString('id-ID')}
                                 </span>
                                 <span className="block text-sm text-muted-foreground">
                                     {label}
@@ -177,18 +177,18 @@ export default function Dashboard(props: Props) {
                     <div className="space-y-1">
                         <CardTitle className="text-lg">
                             {admin
-                                ? 'Recent access requests'
-                                : 'Recently added videos'}
+                                ? 'Permintaan akses terbaru'
+                                : 'Video terbaru'}
                         </CardTitle>
                         <CardDescription>
                             {admin
-                                ? 'The latest customer requests and their current status.'
-                                : 'Open a video to check access or start watching.'}
+                                ? 'Lihat permintaan terbaru dari pelanggan beserta statusnya.'
+                                : 'Buka video untuk melihat akses atau mulai menonton.'}
                         </CardDescription>
                     </div>
                     <Button asChild variant="outline" size="sm">
                         <Link href={admin ? requests.index() : history.index()}>
-                            {admin ? 'All requests' : 'Request history'}
+                            {admin ? 'Semua permintaan' : 'Riwayat permintaan'}
                         </Link>
                     </Button>
                 </CardHeader>
@@ -196,8 +196,8 @@ export default function Dashboard(props: Props) {
                     {props.recent.length === 0 ? (
                         <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
                             {admin
-                                ? 'No access requests yet.'
-                                : 'Videos appear here once they are added to the catalog.'}
+                                ? 'Belum ada permintaan akses.'
+                                : 'Video yang baru ditambahkan ke katalog akan tampil di sini.'}
                         </p>
                     ) : (
                         <ul className="divide-y">
@@ -255,11 +255,11 @@ export default function Dashboard(props: Props) {
                                               >
                                                   {item.access?.status ===
                                                   'active'
-                                                      ? 'Watch video'
+                                                      ? 'Tonton video'
                                                       : item.access?.status ===
                                                           'scheduled'
-                                                        ? 'View schedule'
-                                                        : 'View details'}
+                                                        ? 'Lihat jadwal'
+                                                        : 'Lihat detail'}
                                                   <span className="sr-only">
                                                       {' '}
                                                       — {item.title}

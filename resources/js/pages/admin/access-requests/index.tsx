@@ -26,14 +26,14 @@ export default function Requests({
     const form = useForm({ search, status });
     return (
         <div className="workspace-page">
-            <Head title="Access requests" />
+            <Head title="Permintaan akses" />
             <PageIntro
-                title="Access requests"
-                description="Review customer requests and access windows."
+                title="Permintaan akses"
+                description="Tinjau permintaan pelanggan beserta periode aksesnya."
             />
             <form
                 className="grid gap-2 sm:grid-cols-[minmax(12rem,19rem)_auto_auto] sm:justify-start"
-                aria-label="Filter access requests"
+                aria-label="Filter permintaan akses"
                 aria-busy={form.processing}
                 onSubmit={(event) => {
                     event.preventDefault();
@@ -46,38 +46,38 @@ export default function Requests({
                 <Input
                     className="h-10"
                     type="search"
-                    aria-label="Search customers or videos"
-                    placeholder="Search customers or videos"
+                    aria-label="Cari pelanggan atau video"
+                    placeholder="Cari pelanggan atau video"
                     value={form.data.search}
                     onChange={(event) =>
                         form.setData('search', event.target.value)
                     }
                 />
                 <select
-                    aria-label="Request status"
+                    aria-label="Status permintaan"
                     className="h-10 rounded-md border border-input bg-card px-3 text-sm"
                     value={form.data.status}
                     onChange={(event) =>
                         form.setData('status', event.target.value)
                     }
                 >
-                    <option value="">All requests</option>
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="rejected">Rejected</option>
+                    <option value="">Semua permintaan</option>
+                    <option value="pending">Menunggu persetujuan</option>
+                    <option value="approved">Disetujui</option>
+                    <option value="rejected">Ditolak</option>
                 </select>
                 <Button className="min-h-10" disabled={form.processing}>
-                    {form.processing ? 'Searching…' : 'Filter'}
+                    {form.processing ? 'Mencari…' : 'Filter'}
                 </Button>
             </form>
             {requests.data.length ? (
-                <TablePanel label="Access requests">
+                <TablePanel label="Permintaan akses">
                     <thead>
                         <tr>
-                            <th scope="col">Customer</th>
+                            <th scope="col">Pelanggan</th>
                             <th scope="col">Video</th>
-                            <th scope="col">Access</th>
-                            <th scope="col">Action</th>
+                            <th scope="col">Akses</th>
+                            <th scope="col">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -92,9 +92,7 @@ export default function Requests({
                                 </td>
                                 <td className="wrap-anywhere">
                                     <Button asChild variant="outline" size="sm">
-                                        <Link href={show(item.id)}>
-                                            Details
-                                        </Link>
+                                        <Link href={show(item.id)}>Detail</Link>
                                     </Button>
                                 </td>
                             </tr>
@@ -102,8 +100,8 @@ export default function Requests({
                     </tbody>
                 </TablePanel>
             ) : (
-                <EmptyState title="No matching access requests">
-                    Try another search or status filter.
+                <EmptyState title="Tidak ada permintaan akses yang cocok">
+                    Coba kata kunci atau filter status lain.
                 </EmptyState>
             )}
             <Pagination
