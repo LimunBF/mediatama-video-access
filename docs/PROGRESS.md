@@ -6,7 +6,7 @@
 - [x] Phase 3: foundation.
 - [x] Phase 4: admin CRUD.
 - [x] Phase 5: access workflow.
-- [ ] Phase 6: protected playback.
+- [x] Phase 6: protected playback.
 - [ ] Phase 7: UI and QA.
 - [ ] Phase 8: delivery.
 
@@ -58,6 +58,40 @@
 - Focused isolated MySQL workflow suite passed with 18 tests and 194 assertions. The full suite passed with 72 tests, 3 existing disabled two-factor skips, and 459 assertions. A two-connection test verified that both request creation and approval wait on the same customer lock. The workflow also verifies repeat submission handling, UTC conversion, start and expiry boundaries, rejection, and rollback after a grant write failure.
 - Frontend build, TypeScript, frontend lint/formatting, Pint and PHPStan passed. The build retains the existing optional fontaine warning. No migrations, schema changes, scheduled jobs, or new dependencies were needed.
 - Phase 5 gate passed. Status refreshes on navigation or reload, and request eligibility is evaluated at submission. Browser visual QA remains deferred. Admin preview is preserved and Phase 6 awaits explicit instruction.
+
+## 2026-12-01 — Phase 6 protected playback and gate
+
+- Added customer video details and a protected GET/HEAD stream. Each media request checks the customer role and an approved grant for the authenticated customer and exact video. The grant must be unrevoked and satisfy `starts_at <= now < expires_at` before any file resolution or range handling.
+- Customer playback and admin preview share a private binary response. It resolves only generated MP4 filenames inside the private video directory and sends inline `video/mp4` with `private, no-store`. Symfony handles single byte ranges, including suffix and open-ended ranges. Unsatisfiable ranges return an empty 416 with the file size in `Content-Range` after authorization.
+- The player displays the server-derived grant status and Jakarta timestamps. Its countdown uses the server time and a monotonic local clock. It pauses and clears the source at expiry, refreshes access at grant boundaries, on tab return and after media errors, and offers renewal after expiration. Background browser timer throttling can delay the visual update. Previously delivered or buffered video bytes and an HTTP response already in flight cannot be recalled. The app provides access control rather than DRM.
+- The final focused playback and admin-preview suites passed with 20 tests and 200 assertions. The full isolated MySQL suite passed with 80 tests, 3 existing disabled two-factor skips, and 559 assertions. Frontend build, TypeScript, lint and formatting, Pint, PHPStan, and `git diff --check` passed. The frontend build retained the existing optional fontaine warning.
+- Headless Chromium with a generated H.264 MP4 verified demo login, customer request, admin approval, actual decoding, seeking to 80 seconds with HTTP 206, playback still running just before expiry, pause and source clearing at expiry, renewal, and HTTP 403 for a scheduled grant before start. Temporary browser artifacts and the synthetic upload were removed. Scheduled activation at its exact boundary was verified in MySQL feature tests.
+- Phase 6 gate passed. Phase 7 awaits explicit instruction.
+
+## 2026-12-02 — Phase 7 audit started
+
+- Inspected the existing design tokens, sidebar, dashboard, login, grant models and UI guidance. The dashboard is still a placeholder, the sidebar contains starter-kit links, and a 1440px Chromium login capture shows the Laravel logo. No visual changes have been made.
+- The computer-use browser interface failed to initialize with a kernel asset path error. Chromium captured the login page, but authenticated admin/customer screenshots, responsive and accessibility checks, and the requested end-to-end browser review remain incomplete.
+- Baseline checks passed: 80 MySQL tests passed, 3 existing two-factor tests skipped, 559 assertions. Frontend build, TypeScript, frontend lint, Pint, PHPStan and git diff --check passed. The build retained the optional fontaine warning.
+- Phase 7 remains open. Dashboard data, visual refinement, authenticated browser audit, responsive/accessibility verification, and full workflow QA remain to be completed.
+
+## 2026-12-02 — Phase 7.1 visual foundation complete
+
+- Branded the home and sign-in screens and shared layout as VideoAccess, with a video mark, blue accents and light and dark surfaces. Removed starter links and the unused header search control. Updated form error associations, focus styling, field borders, navigation active states and shared page spacing.
+- Added database-backed admin and customer dashboards with contextual links. Admin counts exclude non-customer users and inactive grants. Customer counts and per-video access states use the authenticated customer's records. The recent lists are limited to five entries.
+- Fixed the mobile navigation dialog label, exposed its close control, restored focus to the opener and closed the drawer after a Settings visit. Appearance controls expose their selected state to assistive technology.
+- Focused isolated MySQL checks passed with 19 dashboard, authentication and playback tests and 175 assertions. Settings checks passed with 9 tests and 35 assertions, with the 3 existing two-factor skips. Frontend build, TypeScript, frontend lint, Pint, PHPStan and git diff --check passed. The build retains the optional fontaine warning.
+- Headless Chromium captured six screenshots in the ignored `storage/framework/testing/phase7.1` directory. Login and both dashboards fit 1440px light and 390px dark viewports without page overflow. On both mobile dashboards, Escape closed the navigation and restored focus. The account menu opened Settings and the appearance control switched from dark to light. Captures reflect the existing demo database, including empty video and request lists.
+- Phase 7.1 passed. The wider Phase 7 gate remains open for the next authorized subphase.
+
+## Phase 7.2 application page refinement complete
+
+- Added shared page introductions, empty states, keyboard-focusable table regions, field error associations and a generic video placeholder. Refined search, pagination, row actions, dark surfaces, mobile navigation touch targets and destructive confirmation dialogs.
+- Refined admin customer and video lists, details and forms, including optional password changes, MP4 and 100 MiB guidance, upload and save feedback and the protected admin preview. Access request pages now group review details and show the WIB scheduling guidance beside both date fields. Existing approval and rejection behavior is preserved.
+- Refined the customer dashboard, catalog, request history and playback with access-specific actions, readable windows, a clearer countdown and visible loading and expiry messages. No schema or server-side business changes were required.
+- Focused isolated MySQL suite passed with 48 tests and 515 assertions across admin CRUD, access workflow, dashboard and protected playback. Frontend build, TypeScript, lint and formatting passed. The build retains the optional fontaine warning.
+- Headless Chromium inspected representative admin and customer pages at 1440, 768 and 390 pixels. Page overflow was absent, and wider tables scrolled within their containers. The mobile approval dialog fit both scheduling inputs and restored focus after Escape. An actively authorized synthetic MP4 loaded with native controls and a 16:9 player at all three widths. Temporary records and browser artifacts were cleaned up.
+- Phase 7.2 passed. Comprehensive browser regression and final security review remain for Phase 7.3.
 
 ## Work log template
 

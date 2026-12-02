@@ -7,9 +7,16 @@ import {
 } from '@/components/access-status';
 import { Pagination } from '@/components/admin-table-controls';
 import { Button } from '@/components/ui/button';
+import { EmptyState, PageIntro } from '@/components/workspace-ui';
 import { index } from '@/routes/customer/requests';
+import { index as catalog, show } from '@/routes/customer/videos';
 
-type Item = Access & { id: number; video: string; requested_at: string };
+type Item = Access & {
+    id: number;
+    video: string;
+    video_id: number;
+    requested_at: string;
+};
 export default function History({
     requests,
     current,
@@ -19,9 +26,16 @@ export default function History({
 }) {
     const title = current ? 'Current permissions' : 'Request history';
     return (
-        <div className="space-y-5 p-6">
+        <div className="workspace-page">
             <Head title={title} />
-            <h1 className="text-xl font-semibold">{title}</h1>
+            <PageIntro
+                title={title}
+                description={
+                    current
+                        ? 'Your active and scheduled access windows.'
+                        : 'Track decisions and find past access windows.'
+                }
+            />
             <nav aria-label="Access requests" className="flex flex-wrap gap-2">
                 <Button asChild variant={current ? 'outline' : 'default'}>
                     <Link
@@ -41,14 +55,19 @@ export default function History({
                 </Button>
             </nav>
             {requests.data.length ? (
-                <ul className="divide-y rounded-md border">
+                <ul className="divide-y rounded-xl border bg-card">
                     {requests.data.map((item) => (
                         <li
                             key={item.id}
                             className="flex flex-wrap items-start justify-between gap-3 p-4"
                         >
-                            <div>
-                                <p className="font-medium">{item.video}</p>
+                            <div className="min-w-0">
+                                <Link
+                                    className="font-medium wrap-anywhere underline-offset-4 hover:underline"
+                                    href={show(item.video_id)}
+                                >
+                                    {item.video}
+                                </Link>
                                 <p className="text-sm text-muted-foreground">
                                     Requested{' '}
                                     {formatAccessDate(item.requested_at)}
@@ -59,11 +78,22 @@ export default function History({
                     ))}
                 </ul>
             ) : (
-                <p>
+                <EmptyState
+                    title={
+                        current
+                            ? 'No active or scheduled access'
+                            : 'No access requests yet'
+                    }
+                    action={
+                        <Button asChild variant="outline">
+                            <Link href={catalog()}>Browse catalog</Link>
+                        </Button>
+                    }
+                >
                     {current
-                        ? 'No active or scheduled permissions.'
-                        : 'No access requests yet.'}
-                </p>
+                        ? 'Approved videos appear here until their access windows end.'
+                        : 'Request access from a video in the catalog.'}
+                </EmptyState>
             )}
             <Pagination
                 previous={requests.prev_page_url}

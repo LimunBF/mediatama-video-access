@@ -6,6 +6,7 @@ import {
     type Access,
 } from '@/components/access-status';
 import { adminVisitErrors } from '@/components/admin-table-controls';
+import { fieldError, PageIntro } from '@/components/workspace-ui';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -54,14 +55,21 @@ function ReviewDialog({
     });
     const action = rejection ? 'Reject' : 'Approve';
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog
+            open={open}
+            onOpenChange={(next) => {
+                if (!form.processing) setOpen(next);
+            }}
+        >
             <DialogTrigger asChild>
                 <Button variant={rejection ? 'destructive' : 'default'}>
                     {action}
                 </Button>
             </DialogTrigger>
-            <DialogContent>
-                <DialogTitle>{action} access request</DialogTitle>
+            <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-card">
+                <DialogTitle className="pr-10">
+                    {action} access request
+                </DialogTitle>
                 <DialogDescription>
                     {rejection
                         ? 'The customer can request access again after rejection.'
@@ -69,6 +77,7 @@ function ReviewDialog({
                 </DialogDescription>
                 <form
                     className="space-y-4"
+                    aria-busy={form.processing}
                     onSubmit={(event) => {
                         event.preventDefault();
                         form.post(
@@ -88,7 +97,11 @@ function ReviewDialog({
                                 </Label>
                                 <select
                                     id="approval-method"
-                                    className="rounded-md border bg-background p-2"
+                                    className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm"
+                                    {...fieldError(
+                                        'approval-method',
+                                        form.errors.method,
+                                    )}
                                     value={form.data.method}
                                     onChange={(event) => {
                                         form.setData(
@@ -105,7 +118,10 @@ function ReviewDialog({
                                         Schedule dates
                                     </option>
                                 </select>
-                                <InputError message={form.errors.method} />
+                                <InputError
+                                    id="approval-method-error"
+                                    message={form.errors.method}
+                                />
                             </div>
                             {form.data.method === 'duration' ? (
                                 <div className="grid gap-2">
@@ -114,6 +130,11 @@ function ReviewDialog({
                                     </Label>
                                     <Input
                                         id="duration"
+                                        {...fieldError(
+                                            'duration',
+                                            form.errors.duration,
+                                            'duration-hint',
+                                        )}
                                         required
                                         type="number"
                                         min={1}
@@ -127,7 +148,11 @@ function ReviewDialog({
                                     />
                                     <select
                                         aria-label="Duration unit"
-                                        className="rounded-md border bg-background p-2"
+                                        className="h-10 rounded-md border border-input bg-card px-3 text-sm"
+                                        {...fieldError(
+                                            'duration-unit',
+                                            form.errors.unit,
+                                        )}
                                         value={form.data.unit}
                                         onChange={(event) =>
                                             form.setData(
@@ -140,20 +165,43 @@ function ReviewDialog({
                                         <option value="hours">Hours</option>
                                         <option value="days">Days</option>
                                     </select>
+                                    <p
+                                        id="duration-hint"
+                                        className="text-sm text-muted-foreground"
+                                    >
+                                        Access starts at approval and lasts for
+                                        the selected duration.
+                                    </p>
                                     <InputError
-                                        message={
-                                            form.errors.duration ??
-                                            form.errors.unit
-                                        }
+                                        id="duration-error"
+                                        message={form.errors.duration}
+                                    />
+                                    <InputError
+                                        id="duration-unit-error"
+                                        message={form.errors.unit}
                                     />
                                 </div>
                             ) : (
-                                <div className="grid gap-2">
+                                <div className="grid min-w-0 gap-2">
+                                    <p
+                                        id="schedule-hint"
+                                        className="rounded-lg border bg-muted p-3 text-sm"
+                                    >
+                                        Enter both dates in Asia/Jakarta time
+                                        (WIB, UTC+7). Access ends at the
+                                        expiration time.
+                                    </p>
                                     <Label htmlFor="starts-at">
                                         Start (WIB)
                                     </Label>
                                     <Input
                                         id="starts-at"
+                                        className="min-w-0"
+                                        {...fieldError(
+                                            'starts-at',
+                                            form.errors.starts_at,
+                                            'schedule-hint',
+                                        )}
                                         required
                                         type="datetime-local"
                                         value={form.data.starts_at}
@@ -165,6 +213,7 @@ function ReviewDialog({
                                         }
                                     />
                                     <InputError
+                                        id="starts-at-error"
                                         message={form.errors.starts_at}
                                     />
                                     <Label htmlFor="expires-at">
@@ -172,6 +221,12 @@ function ReviewDialog({
                                     </Label>
                                     <Input
                                         id="expires-at"
+                                        className="min-w-0"
+                                        {...fieldError(
+                                            'expires-at',
+                                            form.errors.expires_at,
+                                            'schedule-hint',
+                                        )}
                                         required
                                         type="datetime-local"
                                         value={form.data.expires_at}
@@ -183,6 +238,7 @@ function ReviewDialog({
                                         }
                                     />
                                     <InputError
+                                        id="expires-at-error"
                                         message={form.errors.expires_at}
                                     />
                                 </div>
@@ -214,21 +270,44 @@ function ReviewDialog({
 
 export default function RequestDetails({ item }: { item: Item }) {
     return (
-        <div className="space-y-5 p-6">
+        <div className="workspace-page">
             <Head title="Access request details" />
-            <h1 className="text-xl font-semibold">{item.video}</h1>
-            <div>
-                <p>{item.customer}</p>
-                <p>{item.email}</p>
-            </div>
-            <p>Requested {formatAccessDate(item.requested_at)}</p>
-            {item.reviewed_at && (
-                <p>
-                    Reviewed by {item.reviewer ?? 'Administrator'} on{' '}
-                    {formatAccessDate(item.reviewed_at)}
-                </p>
-            )}
-            <AccessStatus access={item} />
+            <PageIntro
+                title={item.video}
+                description="Access request details"
+            />
+            <dl className="grid gap-5 rounded-xl border bg-card p-4 sm:grid-cols-2 sm:p-6">
+                <div>
+                    <dt className="text-sm text-muted-foreground">Customer</dt>
+                    <dd className="font-medium wrap-anywhere">
+                        {item.customer}
+                    </dd>
+                    <dd className="text-sm wrap-anywhere">{item.email}</dd>
+                </div>
+                <div>
+                    <dt className="text-sm text-muted-foreground">Requested</dt>
+                    <dd>{formatAccessDate(item.requested_at)}</dd>
+                </div>
+                <div>
+                    <dt className="mb-1 text-sm text-muted-foreground">
+                        Access window
+                    </dt>
+                    <dd>
+                        <AccessStatus access={item} />
+                    </dd>
+                </div>
+                {item.reviewed_at && (
+                    <div>
+                        <dt className="text-sm text-muted-foreground">
+                            Reviewed
+                        </dt>
+                        <dd>{item.reviewer ?? 'Administrator'}</dd>
+                        <dd className="text-sm">
+                            {formatAccessDate(item.reviewed_at)}
+                        </dd>
+                    </div>
+                )}
+            </dl>
             <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline">
                     <Link href={index()}>Back to requests</Link>

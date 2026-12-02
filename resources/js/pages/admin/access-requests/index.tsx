@@ -8,6 +8,7 @@ import {
     Pagination,
     adminVisitErrors,
 } from '@/components/admin-table-controls';
+import { EmptyState, PageIntro, TablePanel } from '@/components/workspace-ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { index, show } from '@/routes/admin/access-requests';
@@ -24,11 +25,16 @@ export default function Requests({
 }) {
     const form = useForm({ search, status });
     return (
-        <div className="space-y-5 p-6">
+        <div className="workspace-page">
             <Head title="Access requests" />
-            <h1 className="text-xl font-semibold">Access requests</h1>
+            <PageIntro
+                title="Access requests"
+                description="Review customer requests and access windows."
+            />
             <form
-                className="flex flex-wrap gap-2"
+                className="grid gap-2 sm:grid-cols-[minmax(12rem,19rem)_auto_auto] sm:justify-start"
+                aria-label="Filter access requests"
+                aria-busy={form.processing}
                 onSubmit={(event) => {
                     event.preventDefault();
                     form.get(index.url(), {
@@ -38,7 +44,8 @@ export default function Requests({
                 }}
             >
                 <Input
-                    className="max-w-72"
+                    className="h-10"
+                    type="search"
                     aria-label="Search customers or videos"
                     placeholder="Search customers or videos"
                     value={form.data.search}
@@ -48,7 +55,7 @@ export default function Requests({
                 />
                 <select
                     aria-label="Request status"
-                    className="rounded-md border bg-background px-2"
+                    className="h-10 rounded-md border border-input bg-card px-3 text-sm"
                     value={form.data.status}
                     onChange={(event) =>
                         form.setData('status', event.target.value)
@@ -59,47 +66,45 @@ export default function Requests({
                     <option value="approved">Approved</option>
                     <option value="rejected">Rejected</option>
                 </select>
-                <Button disabled={form.processing}>
+                <Button className="min-h-10" disabled={form.processing}>
                     {form.processing ? 'Searching…' : 'Filter'}
                 </Button>
             </form>
             {requests.data.length ? (
-                <div className="overflow-x-auto rounded-md border">
-                    <table className="w-full text-left text-sm">
-                        <thead>
-                            <tr className="border-b">
-                                <th className="p-3">Customer</th>
-                                <th className="p-3">Video</th>
-                                <th className="p-3">Access</th>
-                                <th className="p-3">Action</th>
+                <TablePanel label="Access requests">
+                    <thead>
+                        <tr>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Video</th>
+                            <th scope="col">Access</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {requests.data.map((item) => (
+                            <tr key={item.id}>
+                                <td className="font-medium wrap-anywhere">
+                                    {item.customer}
+                                </td>
+                                <td className="wrap-anywhere">{item.video}</td>
+                                <td className="wrap-anywhere">
+                                    <AccessStatus access={item} />
+                                </td>
+                                <td className="wrap-anywhere">
+                                    <Button asChild variant="outline" size="sm">
+                                        <Link href={show(item.id)}>
+                                            Details
+                                        </Link>
+                                    </Button>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            {requests.data.map((item) => (
-                                <tr key={item.id} className="border-b">
-                                    <td className="p-3">{item.customer}</td>
-                                    <td className="p-3">{item.video}</td>
-                                    <td className="p-3">
-                                        <AccessStatus access={item} />
-                                    </td>
-                                    <td className="p-3">
-                                        <Button
-                                            asChild
-                                            variant="outline"
-                                            size="sm"
-                                        >
-                                            <Link href={show(item.id)}>
-                                                Details
-                                            </Link>
-                                        </Button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                        ))}
+                    </tbody>
+                </TablePanel>
             ) : (
-                <p>No requests match these filters.</p>
+                <EmptyState title="No matching access requests">
+                    Try another search or status filter.
+                </EmptyState>
             )}
             <Pagination
                 previous={requests.prev_page_url}

@@ -32,6 +32,12 @@ class VideoAccess extends Model
         $query->whereNull('revoked_at')->where('expires_at', '>', $now);
     }
 
+    /** @param Builder<VideoAccess> $query */
+    public function scopeActive(Builder $query, CarbonInterface $now): void
+    {
+        $query->current($now)->where('starts_at', '<=', $now);
+    }
+
     public function state(CarbonInterface $now): string
     {
         return match (true) {

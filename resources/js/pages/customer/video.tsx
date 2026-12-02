@@ -1,0 +1,235 @@
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AccessStatus, type Access } from '@/components/access-status';
+import { adminVisitErrors } from '@/components/admin-table-controls';
+import InputError from '@/components/input-error';
+import { PageIntro } from '@/components/workspace-ui';
+import { Button } from '@/components/ui/button';
+import { index, requestAccess } from '@/routes/customer/videos';
+import { stream } from '@/routes/videos';
+
+type Playback = { access: Access | null; server_time: string };
+type Video = { id: number; title: string; description: string | null };
+
+function refreshPlayback() {
+    router.reload({ only: ['playback'], ...adminVisitErrors });
+}
+
+function clearMedia(player: HTMLVideoElement) {
+    player.pause();
+    if (player.hasAttribute('src')) {
+        player.removeAttribute('src');
+        player.load();
+    }
+}
+
+function formatRemaining(seconds: number) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    return [hours, minutes, seconds % 60]
+        .map((part) => String(part).padStart(2, '0'))
+        .join(':');
+}
+
+export default function VideoDetails({
+    video,
+    playback,
+}: {
+    video: Video;
+    playback: Playback;
+}) {
+    const player = useRef<HTMLVideoElement>(null);
+    const attachPlayer = useCallback(
+        (element: HTMLVideoElement | null) => {
+            if (!element) return;
+            player.current = element;
+            element.src = stream.url(video.id);
+
+            return () => {
+                clearMedia(element);
+                player.current = null;
+            };
+        },
+        [video.id],
+    );
+    const form = useForm<{ access?: string }>({});
+    const [estimatedTime, setEstimatedTime] = useState(0);
+    const [mediaError, setMediaError] = useState(false);
+    const [ready, setReady] = useState(false);
+    const { access, server_time } = playback;
+    const status = access?.status;
+    const start = access?.starts_at ? Date.parse(access.starts_at) : null;
+    const expiry = access?.expires_at ? Date.parse(access.expires_at) : null;
+    const serverTime = Date.parse(server_time);
+    const now = Math.max(estimatedTime, serverTime);
+    const expired = status === 'active' && expiry !== null && now >= expiry;
+    const active = status === 'active' && !expired;
+    const canRequest =
+        expired ||
+        !status ||
+        ['expired', 'rejected', 'revoked'].includes(status);
+
+    useEffect(() => {
+        const receivedAt = performance.now();
+        let boundaryChecked = false;
+        const tick = (refreshAtBoundary = true) => {
+            const time = serverTime + performance.now() - receivedAt;
+            setEstimatedTime(time);
+            const ended =
+                status === 'active' && expiry !== null && time >= expiry;
+            const started =
+                status === 'scheduled' && start !== null && time >= start;
+            if (ended && player.current) {
+                clearMedia(player.current);
+            }
+            if (!boundaryChecked && (ended || started)) {
+                boundaryChecked = true;
+                if (refreshAtBoundary && document.visibilityState === 'visible')
+                    refreshPlayback();
+            }
+        };
+
+        const interval =
+            status === 'active' || status === 'scheduled'
+                ? window.setInterval(tick, 250)
+                : undefined;
+        const onVisibility = () => {
+            if (document.visibilityState === 'visible') {
+                tick(false);
+                refreshPlayback();
+            }
+        };
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+            window.clearInterval(interval);
+            document.removeEventListener('visibilitychange', onVisibility);
+        };
+    }, [serverTime, status, start, expiry]);
+
+    return (
+        <div className="workspace-page max-w-5xl">
+            <Head title={video.title} />
+            <Button asChild variant="outline">
+                <Link href={index()}>Back to catalog</Link>
+            </Button>
+            <PageIntro title={video.title} />
+            {video.description && (
+                <p className="break-words whitespace-pre-wrap">
+                    {video.description}
+                </p>
+            )}
+            <div className="space-y-3 rounded-xl border bg-card p-4">
+                <AccessStatus
+                    access={
+                        expired && access
+                            ? { ...access, status: 'expired' }
+                            : access
+                    }
+                />
+                {status === 'scheduled' && (
+                    <p className="text-sm">
+                        Playback becomes available at the scheduled start time.
+                    </p>
+                )}
+                {(expired || status === 'expired') && (
+                    <p role="status" className="text-sm">
+                        Your access has expired. You can request access again.
+                    </p>
+                )}
+                {status === 'pending' && (
+                    <p className="text-sm">
+                        Your request is waiting for review.
+                    </p>
+                )}
+                {status === 'rejected' && (
+                    <p className="text-sm">
+                        Your request was rejected. You can request access again.
+                    </p>
+                )}
+                {active && expiry !== null && (
+                    <p className="text-sm">
+                        Time remaining{' '}
+                        <span className="ml-1 rounded-md bg-primary/10 px-2 py-1 font-mono font-medium text-primary tabular-nums">
+                            {formatRemaining(Math.ceil((expiry - now) / 1000))}
+                        </span>
+                    </p>
+                )}
+            </div>
+            {active && expiry !== null && (
+                <>
+                    {mediaError ? (
+                        <div className="space-y-3 rounded-xl border bg-card p-4">
+                            <p role="alert">
+                                Playback is unavailable. Retry to check your
+                                access and reload the player.
+                            </p>
+                            <Button
+                                variant="outline"
+                                onClick={() => {
+                                    router.reload({
+                                        only: ['playback'],
+                                        ...adminVisitErrors,
+                                        onSuccess: () => {
+                                            setReady(false);
+                                            setMediaError(false);
+                                        },
+                                    });
+                                }}
+                            >
+                                Retry playback
+                            </Button>
+                        </div>
+                    ) : (
+                        <div className="relative overflow-hidden rounded-xl border bg-black">
+                            {!ready && (
+                                <p
+                                    role="status"
+                                    className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-black/60 text-sm text-white"
+                                >
+                                    Loading video…
+                                </p>
+                            )}
+                            <video
+                                ref={attachPlayer}
+                                controls
+                                aria-label={video.title}
+                                playsInline
+                                preload="metadata"
+                                className="aspect-video w-full rounded-md bg-black"
+                                onLoadedMetadata={() => setReady(true)}
+                                onError={(event) => {
+                                    if (
+                                        !event.currentTarget.hasAttribute('src')
+                                    )
+                                        return;
+                                    setMediaError(true);
+                                    refreshPlayback();
+                                }}
+                            >
+                                Your browser does not support video playback.
+                            </video>
+                        </div>
+                    )}
+                </>
+            )}
+            {canRequest && (
+                <Button
+                    disabled={form.processing}
+                    onClick={() =>
+                        form.post(requestAccess.url(video.id), {
+                            ...adminVisitErrors,
+                            preserveScroll: true,
+                        })
+                    }
+                >
+                    {form.processing
+                        ? 'Requesting…'
+                        : status
+                          ? 'Request again'
+                          : 'Request access'}
+                </Button>
+            )}
+            <InputError message={form.errors.access} />
+        </div>
+    );
+}

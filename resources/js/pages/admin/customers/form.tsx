@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { adminVisitErrors } from '@/components/admin-table-controls';
+import { fieldError, PageIntro } from '@/components/workspace-ui';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,40 +27,57 @@ export default function CustomerForm({
         else form.post(routes.store.url(), adminVisitErrors);
     }
     return (
-        <div className="max-w-xl space-y-5 p-6">
+        <div className="workspace-page max-w-xl">
             <Head title={customer ? 'Edit customer' : 'Add customer'} />
-            <h1 className="text-xl font-semibold">
-                {customer ? 'Edit customer' : 'Add customer'}
-            </h1>
-            <form onSubmit={submit} className="space-y-4">
+            <PageIntro
+                title={customer ? 'Edit customer' : 'Add customer'}
+                description={
+                    customer
+                        ? 'Update account details or set a new password.'
+                        : 'Create an account so the customer can sign in and request video access.'
+                }
+            />
+            <form
+                onSubmit={submit}
+                className="workspace-form"
+                aria-busy={form.processing}
+            >
                 <div className="space-y-2">
                     <Label htmlFor="name">Name</Label>
                     <Input
                         id="name"
+                        autoComplete="name"
+                        {...fieldError('name', form.errors.name)}
                         value={form.data.name}
                         onChange={(e) => form.setData('name', e.target.value)}
                         required
                     />
-                    <InputError message={form.errors.name} />
+                    <InputError id="name-error" message={form.errors.name} />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="email">Email</Label>
                     <Input
                         id="email"
+                        autoComplete="email"
+                        {...fieldError('email', form.errors.email)}
                         type="email"
                         value={form.data.email}
                         onChange={(e) => form.setData('email', e.target.value)}
                         required
                     />
-                    <InputError message={form.errors.email} />
+                    <InputError id="email-error" message={form.errors.email} />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="password">
-                        Password{' '}
-                        {customer && '(leave blank to keep current password)'}
+                        {customer ? 'New password (optional)' : 'Password'}
                     </Label>
                     <Input
                         id="password"
+                        {...fieldError(
+                            'password',
+                            form.errors.password,
+                            customer ? 'password-hint' : undefined,
+                        )}
                         type="password"
                         autoComplete="new-password"
                         value={form.data.password}
@@ -68,7 +86,19 @@ export default function CustomerForm({
                         }
                         required={!customer}
                     />
-                    <InputError message={form.errors.password} />
+                    {customer && (
+                        <p
+                            id="password-hint"
+                            className="text-sm text-muted-foreground"
+                        >
+                            Leave both password fields empty to keep the current
+                            password.
+                        </p>
+                    )}
+                    <InputError
+                        id="password-error"
+                        message={form.errors.password}
+                    />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="password_confirmation">
@@ -90,7 +120,11 @@ export default function CustomerForm({
                 </div>
                 <div className="flex gap-2">
                     <Button disabled={form.processing}>
-                        {form.processing ? 'Saving…' : 'Save'}
+                        {form.processing
+                            ? 'Saving…'
+                            : customer
+                              ? 'Save changes'
+                              : 'Create customer'}
                     </Button>
                     <Button variant="outline" asChild>
                         <Link href={routes.index()}>Cancel</Link>

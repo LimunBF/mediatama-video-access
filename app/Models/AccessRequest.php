@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Carbon\CarbonInterface;
 use Database\Factories\AccessRequestFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,16 @@ class AccessRequest extends Model
     protected function casts(): array
     {
         return ['reviewed_at' => 'datetime'];
+    }
+
+    /** @param Builder<AccessRequest> $query */
+    public function scopeForCatalog(Builder $query, User $customer, CarbonInterface $now): void
+    {
+        $query->where('customer_id', $customer->id)
+            ->with('videoAccess')
+            ->withExists(['videoAccess as current_grant' => fn ($grant) => $grant->current($now)])
+            ->orderByRaw('CASE WHEN status = ? AND current_grant THEN 0 WHEN status = ? THEN 1 ELSE 2 END', [self::APPROVED, self::PENDING])
+            ->orderByDesc('id');
     }
 
     /** @return array{status: string, starts_at: ?string, expires_at: ?string} */

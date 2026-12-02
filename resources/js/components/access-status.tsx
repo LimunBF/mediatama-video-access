@@ -1,4 +1,15 @@
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+
+const statusColors: Record<string, string> = {
+    active: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
+    pending:
+        'bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-200',
+    scheduled: 'bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200',
+    rejected: 'bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200',
+    expired:
+        'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200',
+};
 
 export type Access = {
     status: string;
@@ -26,15 +37,27 @@ export function AccessStatus({ access }: { access: Access | null }) {
     return (
         <div className="space-y-1">
             <Badge
-                className="capitalize"
-                variant={status === 'active' ? 'default' : 'secondary'}
+                className={cn('capitalize', statusColors[status])}
+                variant="secondary"
             >
                 {status}
             </Badge>
             {access?.starts_at && (
                 <div className="text-sm text-muted-foreground">
-                    <p>Starts {formatAccessDate(access.starts_at)}</p>
-                    <p>Expires {formatAccessDate(access.expires_at)}</p>
+                    <p>
+                        Starts{' '}
+                        <time dateTime={access.starts_at}>
+                            {formatAccessDate(access.starts_at)}
+                        </time>
+                    </p>
+                    {access.expires_at && (
+                        <p>
+                            Ends{' '}
+                            <time dateTime={access.expires_at}>
+                                {formatAccessDate(access.expires_at)}
+                            </time>
+                        </p>
+                    )}
                 </div>
             )}
         </div>

@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreVideoRequest;
 use App\Http\Requests\Admin\UpdateVideoRequest;
 use App\Models\Video;
+use App\Services\PrivateVideoResponse;
 use App\Services\VideoStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -51,20 +51,11 @@ class VideoController extends Controller
         return Inertia::render('admin/videos/form', ['video' => $video->only(['id', 'title', 'description', 'original_filename'])]);
     }
 
-    public function preview(Video $video): BinaryFileResponse
+    public function preview(Video $video, PrivateVideoResponse $media): BinaryFileResponse
     {
         Gate::authorize('view', $video);
-        $disk = Storage::disk('private_videos');
-        abort_unless($disk->exists($video->file_path), 404);
 
-        $response = response()->file($disk->path($video->file_path), [
-            'Content-Type' => 'video/mp4',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-
-        return $response;
+        return $media->forVideo($video);
     }
 
     public function update(UpdateVideoRequest $request, Video $video, VideoStorage $storage): RedirectResponse

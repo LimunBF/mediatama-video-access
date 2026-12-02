@@ -4,6 +4,7 @@ import {
     Pagination,
     Search,
 } from '@/components/admin-table-controls';
+import { EmptyState, PageIntro, TablePanel } from '@/components/workspace-ui';
 import { Button } from '@/components/ui/button';
 import * as routes from '@/routes/admin/customers';
 
@@ -22,55 +23,83 @@ export default function CustomerIndex({
     search: string;
 }) {
     return (
-        <div className="space-y-5 p-6">
+        <div className="workspace-page">
             <Head title="Customers" />
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-xl font-semibold">Customers</h1>
-                <Button asChild>
-                    <Link href={routes.create()}>Add customer</Link>
-                </Button>
-            </div>
-            <Search url={routes.index.url()} search={search} />
-            <div className="overflow-x-auto rounded-md border">
-                <table className="w-full text-left text-sm">
+            <PageIntro
+                title="Customers"
+                description="Manage customer accounts and their access."
+                actions={
+                    <Button asChild>
+                        <Link href={routes.create()}>Add customer</Link>
+                    </Button>
+                }
+            />
+            <Search
+                url={routes.index.url()}
+                search={search}
+                placeholder="Search by name or email"
+            />
+            {customers.data.length > 0 ? (
+                <TablePanel label="Customer accounts">
                     <thead>
-                        <tr className="border-b">
-                            <th className="p-3">Name</th>
-                            <th className="p-3">Email</th>
-                            <th className="p-3">Actions</th>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {customers.data.map((customer) => (
-                            <tr key={customer.id} className="border-b">
-                                <td className="p-3">{customer.name}</td>
-                                <td className="p-3">{customer.email}</td>
-                                <td className="flex flex-wrap gap-2 p-3">
-                                    <Button variant="outline" size="sm" asChild>
-                                        <Link href={routes.show(customer.id)}>
-                                            View
-                                        </Link>
-                                    </Button>
-                                    <Button variant="outline" size="sm" asChild>
-                                        <Link href={routes.edit(customer.id)}>
-                                            Edit
-                                        </Link>
-                                    </Button>
-                                    <DeleteConfirmation
-                                        url={routes.destroy.url(customer.id)}
-                                        item={customer.name}
-                                    />
+                            <tr key={customer.id}>
+                                <td className="font-medium wrap-anywhere">
+                                    {customer.name}
+                                </td>
+                                <td className="wrap-anywhere">
+                                    {customer.email}
+                                </td>
+                                <td>
+                                    <div className="flex flex-wrap gap-1">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="min-h-10"
+                                            asChild
+                                        >
+                                            <Link
+                                                href={routes.show(customer.id)}
+                                            >
+                                                View
+                                            </Link>
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="min-h-10"
+                                            asChild
+                                        >
+                                            <Link
+                                                href={routes.edit(customer.id)}
+                                            >
+                                                Edit
+                                            </Link>
+                                        </Button>
+                                        <DeleteConfirmation
+                                            url={routes.destroy.url(
+                                                customer.id,
+                                            )}
+                                            item={customer.name}
+                                        />
+                                    </div>
                                 </td>
                             </tr>
                         ))}
                     </tbody>
-                </table>
-                {customers.data.length === 0 && (
-                    <p className="p-4 text-sm text-muted-foreground">
-                        No customers found.
-                    </p>
-                )}
-            </div>
+                </TablePanel>
+            ) : (
+                <EmptyState title="No customers to show">
+                    Try a different name or email, or add a customer.
+                </EmptyState>
+            )}
             <Pagination
                 previous={customers.prev_page_url}
                 next={customers.next_page_url}

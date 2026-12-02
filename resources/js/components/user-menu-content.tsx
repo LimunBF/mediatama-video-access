@@ -14,9 +14,10 @@ import type { User } from '@/types';
 
 type Props = {
     user: User;
+    onSettingsVisit?: () => void;
 };
 
-export function UserMenuContent({ user }: Props) {
+export function UserMenuContent({ user, onSettingsVisit }: Props) {
     const cleanup = useMobileNavigation();
 
     const handleLogout = () => {
@@ -39,6 +40,7 @@ export function UserMenuContent({ user }: Props) {
                         href={edit()}
                         prefetch
                         onClick={cleanup}
+                        onSuccess={onSettingsVisit}
                     >
                         <Settings className="mr-2" />
                         Settings

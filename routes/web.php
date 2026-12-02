@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AccessRequestController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Customer\AccessController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\VideoStreamController;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -18,9 +20,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return redirect()->route($role.'.dashboard');
     })->name('dashboard');
 
-    Route::inertia('admin/dashboard', 'dashboard', ['role' => 'admin'])
+    Route::get('admin/dashboard', [DashboardController::class, 'admin'])
         ->middleware('role:admin')->name('admin.dashboard');
-    Route::inertia('customer/dashboard', 'dashboard', ['role' => 'customer'])
+    Route::get('customer/dashboard', [DashboardController::class, 'customer'])
         ->middleware('role:customer')->name('customer.dashboard');
 });
 
@@ -36,8 +38,12 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 
 Route::middleware(['auth', 'verified', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
     Route::get('videos', [AccessController::class, 'catalog'])->name('videos.index');
+    Route::get('videos/{video}', [AccessController::class, 'show'])->name('videos.show');
     Route::post('videos/{video}/requests', [AccessController::class, 'store'])->name('videos.request-access');
     Route::get('requests', [AccessController::class, 'history'])->name('requests.index');
 });
+
+Route::get('videos/{video}/stream', VideoStreamController::class)
+    ->middleware(['auth', 'verified', 'role:customer'])->name('videos.stream');
 
 require __DIR__.'/settings.php';
