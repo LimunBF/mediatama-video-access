@@ -19,7 +19,7 @@ class AccessController extends Controller
     {
         $now = now();
         $customer = $request->user();
-        $search = trim($request->string('search')->toString());
+        $search = trim($request->string('search', strict: true)->toString());
         $videos = Video::query()->select(['id', 'title', 'description'])
             ->when($search !== '', fn (Builder $query) => $query->where('title', 'like', '%'.$search.'%'))
             ->with(['accessRequests' => fn ($query) => $query->forCatalog($customer, $now)->limit(1)])

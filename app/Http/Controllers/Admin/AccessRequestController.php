@@ -19,8 +19,8 @@ class AccessRequestController extends Controller
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', AccessRequest::class);
-        $search = trim($request->string('search')->toString());
-        $status = $request->string('status')->toString();
+        $search = trim($request->string('search', strict: true)->toString());
+        $status = $request->string('status', strict: true)->toString();
         $now = now();
 
         $requests = AccessRequest::query()->with(['customer:id,name,email', 'video:id,title', 'videoAccess'])

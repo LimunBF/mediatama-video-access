@@ -20,7 +20,7 @@ class CustomerController extends Controller
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', User::class);
-        $search = trim((string) $request->query('search', ''));
+        $search = trim($request->string('search', strict: true)->toString());
         $customers = User::query()->whereHas('role', fn ($query) => $query->where('name', Role::CUSTOMER))
             ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%')))
             ->select(['id', 'name', 'email', 'created_at'])->orderBy('name')->paginate(10)->withQueryString();

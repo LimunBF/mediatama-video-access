@@ -7,7 +7,7 @@
 - [x] Phase 4: admin CRUD.
 - [x] Phase 5: access workflow.
 - [x] Phase 6: protected playback.
-- [ ] Phase 7: UI and QA.
+- [x] Phase 7: UI and QA.
 - [ ] Phase 8: delivery.
 
 ## 2026-12-01 — Phase 2 initialization (gate blocked)
@@ -92,6 +92,17 @@
 - Focused isolated MySQL suite passed with 48 tests and 515 assertions across admin CRUD, access workflow, dashboard and protected playback. Frontend build, TypeScript, lint and formatting passed. The build retains the optional fontaine warning.
 - Headless Chromium inspected representative admin and customer pages at 1440, 768 and 390 pixels. Page overflow was absent, and wider tables scrolled within their containers. The mobile approval dialog fit both scheduling inputs and restored focus after Escape. An actively authorized synthetic MP4 loaded with native controls and a 16:9 player at all three widths. Temporary records and browser artifacts were cleaned up.
 - Phase 7.2 passed. Comprehensive browser regression and final security review remain for Phase 7.3.
+
+## 2026-12-02 — Phase 7.3 final verification and gate
+
+- Mandatory application behavior in FR01–FR07 passed. The five tables, seeders and relationship constraints from FR08 were checked. Requirement evidence is mapped in TESTING_PLAN.md. The export and FR09 delivery tasks remain assigned to Phase 8. Revocation and charts are optional.
+- Medium consistency defect fixed. Concurrent video replacement and deletion now reload and lock the video row before choosing which path to clean up. The stale model regression verifies that every superseded file and the final deleted file are removed.
+- Low availability defect fixed. The admin customer, video and request lists and the customer catalog now ignore non-scalar search or filter input instead of triggering an array-to-string error. Each list has regression coverage.
+- Reviewed authentication and registration, session defaults, CSRF and HTTP methods, role and ownership gates, credential handling, private media and Range/HEAD checks, scheduled and expired access, transactions, shared props, and bounded or eager-loaded list queries. No unresolved high or critical issue was found in the reviewed scope. The local example's debug output and log mailer are for local use. Password reset links written by the log mailer are sensitive.
+- Headless Chromium passed the synthetic admin and customer workflow from creation through deletion. It verified both approval modes, role denial, duplicate pending/active/scheduled denials, rejection and renewal, native playback and seeking, expiry pause and source cleanup, denied expired Range/HEAD and future Range requests, and Escape focus restoration in the 390px approval dialog. Database and filesystem checks confirmed fixture cleanup.
+- Full isolated MySQL suite passed with 88 tests, 660 assertions and 3 existing disabled two-factor skips. Frontend build, TypeScript, lint and formatting, Pint, PHPStan and git diff checks passed. Composer and npm audits reported zero advisories. The frontend build retains the optional fontaine warning.
+- Repository checks found no tracked or unignored credentials, test media, browser scripts, logs, vendor or node_modules. Machine-specific paths remain in the local planning examples. Unreferenced legacy favicon images remain. Delivery hygiene will be checked again during packaging.
+- Phase 7.3 and the overall Phase 7 gate passed. In-flight responses and previously delivered or buffered video bytes cannot be recalled. Phase 8 remains pending authorization.
 
 ## Work log template
 

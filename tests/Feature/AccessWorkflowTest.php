@@ -10,6 +10,18 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
+test('list pages ignore non-scalar search and filter values', function (string $name, bool $admin) {
+    $user = $admin ? User::factory()->admin()->create() : User::factory()->create();
+
+    $this->actingAs($user)->get(route($name, ['search' => ['invalid'], 'status' => ['invalid']]))
+        ->assertOk()->assertInertia(fn (Assert $page) => $page->where('search', ''));
+})->with([
+    'admin customers' => ['admin.customers.index', true],
+    'admin videos' => ['admin.videos.index', true],
+    'admin requests' => ['admin.access-requests.index', true],
+    'customer catalog' => ['customer.videos.index', false],
+]);
+
 test('customer requests their own video access only once and cannot set grant fields', function () {
     $customer = User::factory()->create();
     $other = User::factory()->create();

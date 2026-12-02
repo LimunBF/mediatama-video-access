@@ -4,6 +4,7 @@ use App\Models\AccessRequest;
 use App\Models\User;
 use App\Models\Video;
 use App\Models\VideoAccess;
+use App\Services\VideoStorage;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
@@ -103,6 +104,25 @@ test('failed replacement preserves the existing file and record', function () {
     expect($video->fresh()->title)->toBe('Original');
     Storage::disk('private_videos')->assertExists($video->file_path);
     expect(Storage::disk('private_videos')->allFiles())->toHaveCount(1);
+});
+
+test('stale video instances clean up the last committed replacement and delete the current file', function () {
+    $disk = Storage::fake('private_videos');
+    $admin = User::factory()->admin()->create();
+    $original = Video::factory()->create();
+    $stale = $original->fresh();
+    $disk->put($original->file_path, 'original');
+    $storage = app(VideoStorage::class);
+
+    $first = $storage->save($admin, ['title' => 'First upload'], fakeMp4(), $original);
+    $second = $storage->save($admin, ['title' => 'Second upload'], fakeMp4(), $stale);
+
+    $disk->assertMissing([$original->file_path, $first->file_path]);
+    $disk->assertExists($second->file_path);
+
+    $storage->delete($stale);
+    $disk->assertMissing($second->file_path);
+    $this->assertModelMissing($original);
 });
 
 test('failed filesystem writes do not create a video record', function () {

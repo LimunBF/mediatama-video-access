@@ -20,7 +20,7 @@ class VideoController extends Controller
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Video::class);
-        $search = trim((string) $request->query('search', ''));
+        $search = trim($request->string('search', strict: true)->toString());
         $videos = Video::query()->when($search !== '', fn ($query) => $query->where('title', 'like', '%'.$search.'%'))
             ->select(['id', 'title', 'description', 'original_filename', 'file_size', 'created_at'])
             ->orderBy('title')->paginate(10)->withQueryString();
